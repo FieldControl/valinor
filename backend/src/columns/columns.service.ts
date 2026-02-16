@@ -55,7 +55,13 @@ export class ColumnsService {
       order,
     });
 
-    return this.columnRepository.save(column);
+    const savedColumn = await this.columnRepository.save(column);
+
+    // Retorna a coluna com suas relações carregadas
+    return this.columnRepository.findOne({
+      where: { id: savedColumn.id },
+      relations: ['cards'],
+    }) as Promise<ColumnEntity>;
   }
 
   /**
@@ -120,7 +126,13 @@ export class ColumnsService {
       column.order = updateColumnDto.order;
     }
 
-    return this.columnRepository.save(column);
+    await this.columnRepository.save(column);
+
+    // Retorna a coluna com suas relações carregadas
+    return this.columnRepository.findOne({
+      where: { id },
+      relations: ['cards'],
+    }) as Promise<ColumnEntity>;
   }
 
   /**

@@ -35,7 +35,13 @@ export class BoardsService {
     const board = this.boardRepository.create(createBoardDto);
 
     // Salva no banco de dados
-    return this.boardRepository.save(board);
+    const savedBoard = await this.boardRepository.save(board);
+
+    // Retorna o board com suas relações carregadas
+    return this.boardRepository.findOne({
+      where: { id: savedBoard.id },
+      relations: ['columns', 'columns.cards'],
+    }) as Promise<BoardEntity>;
   }
 
   /**
@@ -97,7 +103,13 @@ export class BoardsService {
     }
 
     // Salva as alterações no banco
-    return this.boardRepository.save(board);
+    await this.boardRepository.save(board);
+
+    // Retorna o board com suas relações carregadas
+    return this.boardRepository.findOne({
+      where: { id },
+      relations: ['columns', 'columns.cards'],
+    }) as Promise<BoardEntity>;
   }
 
   /**
