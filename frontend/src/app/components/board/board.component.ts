@@ -5,16 +5,16 @@ import {
   EventEmitter,
   OnInit,
   ChangeDetectionStrategy,
-} from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Board, Column, Card } from '../models/kanban.model';
-import { ApiService } from '../services/api.service';
+} from "@angular/core";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { Board, Column, Card } from "../models/kanban.model";
+import { ApiService } from "../services/api.service";
 import {
   CdkDragDrop,
   moveItemInArray,
   moveItemInList,
   transferArrayItem,
-} from '@angular/cdk/drag-drop';
+} from "@angular/cdk/drag-drop";
 
 /**
  * Componente Board
@@ -22,9 +22,9 @@ import {
  * Gerencia drag-and-drop entre colunas
  */
 @Component({
-  selector: 'app-board',
-  templateUrl: './board.component.html',
-  styleUrls: ['./board.component.scss'],
+  selector: "app-board",
+  templateUrl: "./board.component.html",
+  styleUrls: ["./board.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BoardComponent implements OnInit {
@@ -50,7 +50,7 @@ export class BoardComponent implements OnInit {
   isLoading = false;
 
   // Mensagem de erro
-  errorMessage = '';
+  errorMessage = "";
 
   constructor(
     private apiService: ApiService,
@@ -58,12 +58,12 @@ export class BoardComponent implements OnInit {
   ) {
     // Inicializar formulários
     this.columnForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(3)]],
+      title: ["", [Validators.required, Validators.minLength(3)]],
     });
 
     this.cardForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(3)]],
-      description: [''],
+      title: ["", [Validators.required, Validators.minLength(3)]],
+      description: [""],
     });
   }
 
@@ -84,7 +84,7 @@ export class BoardComponent implements OnInit {
 
     const { title } = this.columnForm.value;
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService
       .createColumn(this.board.id, title, this.board.columns.length)
@@ -96,7 +96,7 @@ export class BoardComponent implements OnInit {
           this.isLoading = false;
         },
         error: (error) => {
-          this.errorMessage = 'Erro ao criar coluna: ' + error.message;
+          this.errorMessage = "Erro ao criar coluna: " + error.message;
           this.isLoading = false;
         },
       });
@@ -107,20 +107,24 @@ export class BoardComponent implements OnInit {
    * @param columnId - ID da coluna
    */
   deleteColumn(columnId: string): void {
-    if (!confirm('Tem certeza que deseja deletar esta coluna e seus cartões?')) {
+    if (
+      !confirm("Tem certeza que deseja deletar esta coluna e seus cartões?")
+    ) {
       return;
     }
 
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService.deleteColumn(this.board.id, columnId).subscribe({
       next: () => {
-        this.board.columns = this.board.columns.filter((c) => c.id !== columnId);
+        this.board.columns = this.board.columns.filter(
+          (c) => c.id !== columnId,
+        );
         this.isLoading = false;
       },
       error: (error) => {
-        this.errorMessage = 'Erro ao deletar coluna: ' + error.message;
+        this.errorMessage = "Erro ao deletar coluna: " + error.message;
         this.isLoading = false;
       },
     });
@@ -136,29 +140,33 @@ export class BoardComponent implements OnInit {
 
     const { title, description } = this.cardForm.value;
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     // Contar cartões existentes na coluna
-    const column = this.board.columns.find((c) => c.id === this.selectedColumnId);
+    const column = this.board.columns.find(
+      (c) => c.id === this.selectedColumnId,
+    );
     const order = column?.cards.length || 0;
 
-    this.apiService.createCard(this.selectedColumnId, title, description, order).subscribe({
-      next: (newCard) => {
-        const column = this.board.columns.find(
-          (c) => c.id === this.selectedColumnId,
-        );
-        if (column) {
-          column.cards.push(newCard);
-        }
-        this.cardForm.reset();
-        this.selectedColumnId = null;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.errorMessage = 'Erro ao criar cartão: ' + error.message;
-        this.isLoading = false;
-      },
-    });
+    this.apiService
+      .createCard(this.selectedColumnId, title, description, order)
+      .subscribe({
+        next: (newCard) => {
+          const column = this.board.columns.find(
+            (c) => c.id === this.selectedColumnId,
+          );
+          if (column) {
+            column.cards.push(newCard);
+          }
+          this.cardForm.reset();
+          this.selectedColumnId = null;
+          this.isLoading = false;
+        },
+        error: (error) => {
+          this.errorMessage = "Erro ao criar cartão: " + error.message;
+          this.isLoading = false;
+        },
+      });
   }
 
   /**
@@ -167,12 +175,12 @@ export class BoardComponent implements OnInit {
    * @param cardId - ID do cartão
    */
   deleteCard(columnId: string, cardId: string): void {
-    if (!confirm('Tem certeza que deseja deletar este cartão?')) {
+    if (!confirm("Tem certeza que deseja deletar este cartão?")) {
       return;
     }
 
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService.deleteCard(columnId, cardId).subscribe({
       next: () => {
@@ -183,7 +191,7 @@ export class BoardComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        this.errorMessage = 'Erro ao deletar cartão: ' + error.message;
+        this.errorMessage = "Erro ao deletar cartão: " + error.message;
         this.isLoading = false;
       },
     });
@@ -206,11 +214,13 @@ export class BoardComponent implements OnInit {
       const columnId = event.container.id;
       event.container.data.forEach((card, index) => {
         card.order = index;
-        this.apiService.updateCard(columnId, card.id, { order: index }).subscribe({
-          error: (error) => {
-            console.error('Erro ao atualizar ordem do cartão:', error);
-          },
-        });
+        this.apiService
+          .updateCard(columnId, card.id, { order: index })
+          .subscribe({
+            error: (error) => {
+              console.error("Erro ao atualizar ordem do cartão:", error);
+            },
+          });
       });
     } else {
       // Transferência entre colunas (drag-and-drop verdadeiro)
@@ -232,7 +242,7 @@ export class BoardComponent implements OnInit {
         })
         .subscribe({
           error: (error) => {
-            console.error('Erro ao mover cartão:', error);
+            console.error("Erro ao mover cartão:", error);
             // Revert: mover de volta se falho (simplificado)
             transferArrayItem(
               event.container.data,

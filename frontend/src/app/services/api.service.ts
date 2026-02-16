@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { Board, Column, Card } from '../models/kanban.model';
+import { Injectable } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
+import { Board, Column, Card } from "../models/kanban.model";
 
 /**
  * Serviço de API
@@ -9,11 +9,11 @@ import { Board, Column, Card } from '../models/kanban.model';
  * Centraliza toda a comunicação com o servidor
  */
 @Injectable({
-  providedIn: 'root',
+  providedIn: "root",
 })
 export class ApiService {
   // URL base da API do backend
-  private apiUrl = 'http://localhost:3000';
+  private apiUrl = "http://localhost:3000";
 
   constructor(private http: HttpClient) {}
 
@@ -92,13 +92,10 @@ export class ApiService {
     title: string,
     order?: number,
   ): Observable<Column> {
-    return this.http.post<Column>(
-      `${this.apiUrl}/boards/${boardId}/columns`,
-      {
-        title,
-        order,
-      },
-    );
+    return this.http.post<Column>(`${this.apiUrl}/boards/${boardId}/columns`, {
+      title,
+      order,
+    });
   }
 
   /**
@@ -107,9 +104,7 @@ export class ApiService {
    * @returns Observable com lista de colunas
    */
   getColumns(boardId: string): Observable<Column[]> {
-    return this.http.get<Column[]>(
-      `${this.apiUrl}/boards/${boardId}/columns`,
-    );
+    return this.http.get<Column[]>(`${this.apiUrl}/boards/${boardId}/columns`);
   }
 
   /**
@@ -141,7 +136,10 @@ export class ApiService {
    * @param columnId - ID da coluna
    * @returns Observable com mensagem de confirmação
    */
-  deleteColumn(boardId: string, columnId: string): Observable<{ message: string }> {
+  deleteColumn(
+    boardId: string,
+    columnId: string,
+  ): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
       `${this.apiUrl}/boards/${boardId}/columns/${columnId}`,
     );
@@ -163,14 +161,11 @@ export class ApiService {
     description?: string,
     order?: number,
   ): Observable<Card> {
-    return this.http.post<Card>(
-      `${this.apiUrl}/columns/${columnId}/cards`,
-      {
-        title,
-        description,
-        order,
-      },
-    );
+    return this.http.post<Card>(`${this.apiUrl}/columns/${columnId}/cards`, {
+      title,
+      description,
+      order,
+    });
   }
 
   /**
@@ -207,7 +202,10 @@ export class ApiService {
    * @param cardId - ID do cartão
    * @returns Observable com mensagem de confirmação
    */
-  deleteCard(columnId: string, cardId: string): Observable<{ message: string }> {
+  deleteCard(
+    columnId: string,
+    cardId: string,
+  ): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
       `${this.apiUrl}/columns/${columnId}/cards/${cardId}`,
     );

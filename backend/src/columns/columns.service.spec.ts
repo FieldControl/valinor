@@ -12,14 +12,14 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
  */
 describe('ColumnsService', () => {
   let service: ColumnsService;
-  let columnRepository: Repository<ColumnEntity>;
-  let boardRepository: Repository<BoardEntity>;
+  let columnRepository: jest.Mocked<Repository<ColumnEntity>>;
+  let boardRepository: jest.Mocked<Repository<BoardEntity>>;
 
   // Mock de um board para testes
   const mockBoard: BoardEntity = {
-    id: '1',
+    id: 'board-1',
     title: 'Board de Teste',
-    description: 'Descrição',
+    description: 'Descrição do board',
     columns: [],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -27,10 +27,21 @@ describe('ColumnsService', () => {
 
   // Mock de uma coluna para testes
   const mockColumn: ColumnEntity = {
-    id: '1',
+    id: 'column-1',
     title: 'To Do',
     order: 0,
-    boardId: '1',
+    boardId: 'board-1',
+    board: mockBoard,
+    cards: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const mockColumn2: ColumnEntity = {
+    id: 'column-2',
+    title: 'In Progress',
+    order: 1,
+    boardId: 'board-1',
     board: mockBoard,
     cards: [],
     createdAt: new Date(),
@@ -61,12 +72,12 @@ describe('ColumnsService', () => {
     }).compile();
 
     service = module.get<ColumnsService>(ColumnsService);
-    columnRepository = module.get<Repository<ColumnEntity>>(
-      getRepositoryToken(ColumnEntity),
-    );
-    boardRepository = module.get<Repository<BoardEntity>>(
-      getRepositoryToken(BoardEntity),
-    );
+    columnRepository = module.get(getRepositoryToken(ColumnEntity));
+    boardRepository = module.get(getRepositoryToken(BoardEntity));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   describe('create', () => {
@@ -76,16 +87,19 @@ describe('ColumnsService', () => {
         order: 1,
       };
 
-      jest.spyOn(boardRepository, 'findOne').mockResolvedValue(mockBoard);
-      jest.spyOn(columnRepository, 'create').mockReturnValue(mockColumn);
-      jest.spyOn(columnRepository, 'save').mockResolvedValue(mockColumn);
+      boardRepository.findOne.mockResolvedValue(mockBoard);
+      columnRepository.create.mockReturnValue(mockColumn);
+      columnRepository.save.mockResolvedValue(mockColumn);
+      columnRepository.findOne.mockResolvedValue(null);
 
-      const result = await service.create('1', createColumnDto);
+      const result = await service.create('board-1', createColumnDto);
 
       expect(result).toEqual(mockColumn);
       expect(boardRepository.findOne).toHaveBeenCalledWith({
-        where: { id: '1' },
+        where: { id: 'board-1' },
       });
+      expect(columnRepository.create).toHaveBeenCalled();
+      expect(columnRepository.save).toHaveBeenCalled();
     });
 
     it('deve lançar NotFoundException se o board não existir', async () => {
@@ -93,11 +107,11 @@ describe('ColumnsService', () => {
         title: 'In Progress',
       };
 
-      jest.spyOn(boardRepository, 'findOne').mockResolvedValue(null);
+      boardRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        ,
-      service.create('i).rejects.toThrow(NotFoundException);
+      await expect(service.create('id-inexistente', createColumnDto)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('deve lançar BadRequestException se o título for vazio', async () => {
@@ -105,34 +119,36 @@ describe('ColumnsService', () => {
         title: '   ',
       };
 
-      jest.spyOn(boardRepository, 'findOne').mockResolvedValue(mockBoard);
+      boardRepository.findOne.mockResolvedValue(mockBoard);
 
-      await expect(service.create('1', createColumnDto)).rejects.toThrow(
+      await expect(service.create('board-1', createColumnDto)).rejects.toThrow(
         BadRequestException,
       );
     });
   });
 
   describe('findByBoard', () => {
-    it('deve retornar as colunas de um board', async () => {
-      const columns = [
-        
-       ,
-      
-        mockColumn,
-        { ...mockColumn, id: '2', title: 'In Progress' },
-      ];
+    it('deve retornar as colunas de um board ordenadas', async () => {
+      const columns = [mockColumn, mockColumn2];
 
-      jest.spyOn(boardRepository, 'findOne').mockResolvedValue(mockBoard);
-      jest.spyOn(columnRepository, 'find').mockResolvedValue(columns);
+      boardRepository.findOne.mockResolvedValue(mockBoard);
+      columnRepository.find.mockResolvedValue(columns);
 
-      const result = await service.findByBoard('1');
+      const result = await service.findByBoard('board-1');
 
       expect(result).toEqual(columns);
+      expect(boardRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'board-1' },
+      });
+      expect(columnRepository.find).toHaveBeenCalledWith({
+        where: { boardId: 'board-1' },
+        relations: ['cards'],
+        order: { order: 'ASC' },
+      });
     });
 
     it('deve lançar NotFoundException se o board não existir', async () => {
-      jest.spyOn(boardRepository, 'findOne').mockResolvedValue(null);
+      boardRepository.findOne.mockResolvedValue(null);
 
       await expect(service.findByBoard('id-inexistente')).rejects.toThrow(
         NotFoundException,
@@ -141,16 +157,20 @@ describe('ColumnsService', () => {
   });
 
   describe('findOne', () => {
-    it('deve retornar uma coluna específica', async () => {
-      jest.spyOn(columnRepository, 'findOne').mockResolvedValue(mockColumn);
+    it('deve retornar uma coluna específica com seus cartões', async () => {
+      columnRepository.findOne.mockResolvedValue(mockColumn);
 
-      const result = await service.findOne('1');
+      const result = await service.findOne('column-1');
 
       expect(result).toEqual(mockColumn);
+      expect(columnRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'column-1' },
+        relations: ['cards'],
+      });
     });
 
     it('deve lançar NotFoundException se a coluna não existir', async () => {
-      jest.spyOn(columnRepository, 'findOne').mockResolvedValue(null);
+      columnRepository.findOne.mockResolvedValue(null);
 
       await expect(service.findOne('id-inexistente')).rejects.toThrow(
         NotFoundException,
@@ -167,13 +187,26 @@ describe('ColumnsService', () => {
 
       const updatedColumn = { ...mockColumn, ...updateColumnDto };
 
-      jest.spyOn(columnRepository, 'findOne').mockResolvedValue(mockColumn);
-      jest.spyOn(columnRepository, 'save').mockResolvedValue(updatedColumn);
+      columnRepository.findOne.mockResolvedValue(mockColumn);
+      columnRepository.save.mockResolvedValue(updatedColumn);
 
-      const result = await service.update('1', updateColumnDto);
+      const result = await service.update('column-1', updateColumnDto);
 
       expect(result.title).toBe('Em Progresso');
+      expect(result.order).toBe(1);
       expect(columnRepository.save).toHaveBeenCalled();
+    });
+
+    it('deve lançar NotFoundException se a coluna não existir', async () => {
+      const updateColumnDto: UpdateColumnDto = {
+        title: 'Nova coluna',
+      };
+
+      columnRepository.findOne.mockResolvedValue(null);
+
+      await expect(service.update('id-inexistente', updateColumnDto)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('deve lançar BadRequestException se tentar atualizar com título vazio', async () => {
@@ -181,23 +214,51 @@ describe('ColumnsService', () => {
         title: '   ',
       };
 
-      jest.spyOn(columnRepository, 'findOne').mockResolvedValue(mockColumn);
+      columnRepository.findOne.mockResolvedValue(mockColumn);
 
-      await expect(service.update('1', updateColumnDto)).rejects.toThrow(
+      await expect(service.update('column-1', updateColumnDto)).rejects.toThrow(
         BadRequestException,
       );
+    });
+
+    it('deve atualizar apenas a ordem da coluna', async () => {
+      const updateColumnDto: UpdateColumnDto = {
+        order: 5,
+      };
+
+      const updatedColumn = { ...mockColumn, order: 5 };
+
+      columnRepository.findOne.mockResolvedValue(mockColumn);
+      columnRepository.save.mockResolvedValue(updatedColumn);
+
+      const result = await service.update('column-1', updateColumnDto);
+
+      expect(result.order).toBe(5);
+      expect(columnRepository.save).toHaveBeenCalled();
     });
   });
 
   describe('delete', () => {
     it('deve deletar uma coluna com sucesso', async () => {
-      jest.spyOn(columnRepository, 'findOne').mockResolvedValue(mockColumn);
-      jest.spyOn(columnRepository, 'remove').mockResolvedValue(mockColumn);
+      columnRepository.findOne.mockResolvedValue(mockColumn);
+      columnRepository.remove.mockResolvedValue(mockColumn);
 
-      const result = await service.delete('1');
+      const result = await service.delete('column-1');
 
-      expect(result.message).toContain('deletada');
+      expect(result.message).toContain('deletada com sucesso');
+      expect(columnRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'column-1' },
+        relations: ['cards'],
+      });
       expect(columnRepository.remove).toHaveBeenCalledWith(mockColumn);
+    });
+
+    it('deve lançar NotFoundException ao tentar deletar coluna inexistente', async () => {
+      columnRepository.findOne.mockResolvedValue(null);
+
+      await expect(service.delete('id-inexistente')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });

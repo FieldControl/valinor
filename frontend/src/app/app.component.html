@@ -5,14 +5,10 @@
 </header>
 
 <!-- Mensagem de erro -->
-<div *ngIf="errorMessage" class="error-message">
-  ❌ {{ errorMessage }}
-</div>
+<div *ngIf="errorMessage" class="error-message">❌ {{ errorMessage }}</div>
 
 <!-- Indicador de carregamento -->
-<div *ngIf="isLoading" class="loading-spinner">
-  Carregando...
-</div>
+<div *ngIf="isLoading" class="loading-spinner">Carregando...</div>
 
 <!-- Container principal -->
 <main class="main-container">
@@ -25,13 +21,17 @@
         class="btn btn-primary"
         [disabled]="isLoading"
       >
-        {{ showBoardForm ? '❌ Cancelar' : '➕ Novo Board' }}
+        {{ showBoardForm ? "❌ Cancelar" : "➕ Novo Board" }}
       </button>
     </div>
 
     <!-- Formulário de novo board -->
     <div *ngIf="showBoardForm" class="form-container">
-      <form [formGroup]="boardForm" (ngSubmit)="createBoard()" class="board-form">
+      <form
+        [formGroup]="boardForm"
+        (ngSubmit)="createBoard()"
+        class="board-form"
+      >
         <div class="form-group">
           <label for="title">Título do Board *</label>
           <input
@@ -43,8 +43,7 @@
           />
           <span
             *ngIf="
-              boardForm.get('title')?.invalid &&
-              boardForm.get('title')?.touched
+              boardForm.get('title')?.invalid && boardForm.get('title')?.touched
             "
             class="error-text"
           >
@@ -74,10 +73,7 @@
 
     <!-- Lista de boards -->
     <div class="boards-grid">
-      <div
-        *ngIf="boards.length === 0"
-        class="empty-state"
-      >
+      <div *ngIf="boards.length === 0" class="empty-state">
         <p>📭 Nenhum board criado ainda</p>
         <p>Clique em "Novo Board" para começar!</p>
       </div>
@@ -104,7 +100,7 @@
           <span class="column-count">
             📊 {{ board.columns?.length || 0 }} coluna(s)
           </span>
-          <span class="date">{{ board.createdAt | date: 'short' }}</span>
+          <span class="date">{{ board.createdAt | date: "short" }}</span>
         </div>
       </div>
     </div>

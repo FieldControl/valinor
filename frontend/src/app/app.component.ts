@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Board, Column, Card } from './models/kanban.model';
-import { ApiService } from './services/api.service';
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { Board, Column, Card } from "./models/kanban.model";
+import { ApiService } from "./services/api.service";
 
 /**
  * Componente raiz da aplicação
@@ -9,9 +9,9 @@ import { ApiService } from './services/api.service';
  * Utiliza ChangeDetectionStrategy.OnPush para melhor performance
  */
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
+  selector: "app-root",
+  templateUrl: "./app.component.html",
+  styleUrls: ["./app.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit {
@@ -31,7 +31,7 @@ export class AppComponent implements OnInit {
   isLoading = false;
 
   // Mensagem de erro
-  errorMessage = '';
+  errorMessage = "";
 
   constructor(
     private apiService: ApiService,
@@ -39,8 +39,8 @@ export class AppComponent implements OnInit {
   ) {
     // Inicializar formulário
     this.boardForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(3)]],
-      description: [''],
+      title: ["", [Validators.required, Validators.minLength(3)]],
+      description: [""],
     });
   }
 
@@ -57,7 +57,7 @@ export class AppComponent implements OnInit {
    */
   loadBoards(): void {
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService.getBoards().subscribe({
       next: (boards) => {
@@ -65,7 +65,7 @@ export class AppComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        this.errorMessage = 'Erro ao carregar boards: ' + error.message;
+        this.errorMessage = "Erro ao carregar boards: " + error.message;
         this.isLoading = false;
       },
     });
@@ -78,7 +78,7 @@ export class AppComponent implements OnInit {
    */
   selectBoard(boardId: string): void {
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService.getBoard(boardId).subscribe({
       next: (board) => {
@@ -86,7 +86,7 @@ export class AppComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        this.errorMessage = 'Erro ao carregar board: ' + error.message;
+        this.errorMessage = "Erro ao carregar board: " + error.message;
         this.isLoading = false;
       },
     });
@@ -102,7 +102,7 @@ export class AppComponent implements OnInit {
 
     const { title, description } = this.boardForm.value;
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService.createBoard(title, description).subscribe({
       next: (newBoard) => {
@@ -112,7 +112,7 @@ export class AppComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        this.errorMessage = 'Erro ao criar board: ' + error.message;
+        this.errorMessage = "Erro ao criar board: " + error.message;
         this.isLoading = false;
       },
     });
@@ -123,12 +123,12 @@ export class AppComponent implements OnInit {
    * @param boardId - ID do board a deletar
    */
   deleteBoard(boardId: string): void {
-    if (!confirm('Tem certeza que deseja deletar este board?')) {
+    if (!confirm("Tem certeza que deseja deletar este board?")) {
       return;
     }
 
     this.isLoading = true;
-    this.errorMessage = '';
+    this.errorMessage = "";
 
     this.apiService.deleteBoard(boardId).subscribe({
       next: () => {
@@ -139,7 +139,7 @@ export class AppComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        this.errorMessage = 'Erro ao deletar board: ' + error.message;
+        this.errorMessage = "Erro ao deletar board: " + error.message;
         this.isLoading = false;
       },
     });

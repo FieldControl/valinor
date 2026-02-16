@@ -1,6 +1,6 @@
-import { ApplicationConfig, importProvidersFrom } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
-import { AppModule } from './app/app.module';
+import { ApplicationConfig, importProvidersFrom } from "@angular/core";
+import { provideHttpClient } from "@angular/common/http";
+import { AppModule } from "./app/app.module";
 
 /**
  * Configuração da aplicação Angular

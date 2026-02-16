@@ -32,6 +32,7 @@ src/
 ✅ **Separation of Concerns** - Cada módulo tem responsabilidade única
 ✅ **Dependency Injection** - Uso nativo do NestJS
 ✅ **Clean Code** - Código legível e bem documentado
+
 ## Princípios de Design
 
 ✅ **SOLID Principles** - Código modular e extensível
@@ -43,6 +44,7 @@ src/
 ## 🚀 Instalação e Execução
 
 ### Pré-requisitos
+
 - Node.js >= 18
 - npm ou yarn
 
@@ -101,6 +103,7 @@ npm run test:e2e
 ## 📚 Endpoints da API
 
 ### Boards
+
 - `POST /boards` - Criar um novo board
 - `GET /boards` - Listar todos os boards
 - `GET /boards/:id` - Obter detalhes de um board completo
@@ -108,6 +111,7 @@ npm run test:e2e
 - `DELETE /boards/:id` - Deletar um board e suas dependências
 
 ### Columns
+
 - `POST /boards/:boardId/columns` - Criar coluna em um board
 - `GET /boards/:boardId/columns` - Listar colunas de um board
 - `GET /boards/:boardId/columns/:id` - Obter detalhes de uma coluna
@@ -115,6 +119,7 @@ npm run test:e2e
 - `DELETE /boards/:boardId/columns/:id` - Deletar uma coluna
 
 ### Cards
+
 - `POST /columns/:columnId/cards` - Criar cartão em uma coluna
 - `GET /columns/:columnId/cards` - Listar cartões de uma coluna
 - `GET /columns/:columnId/cards/:id` - Obter detalhes de um cartão
@@ -135,6 +140,7 @@ curl -X POST http://localhost:3000/boards \
 ```
 
 **Resposta:**
+
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -230,6 +236,7 @@ backend/
 ## 📖 Documentação do Código
 
 Todos os arquivos incluem comentários em português explicando:
+
 - O propósito de cada classe/função
 - Parâmetros e retornos
 - Regras de negócio importante
