@@ -4,6 +4,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 import { BoardsModule } from './boards/boards.module';
+import { ColumnsModule } from './columns/columns.module';
+import { CardsModule } from './cards/cards.module';
 
 /**
  * Módulo principal da aplicação
@@ -13,8 +15,10 @@ import { BoardsModule } from './boards/boards.module';
   imports: [
     // Módulo de configuração do banco de dados
     DatabaseModule,
-    // Módulo de boards (contém controller, service, etc)
+    // Módulos de funcionalidades do Kanban
     BoardsModule,
+    ColumnsModule,
+    CardsModule,
   ],
   controllers: [AppController],
   providers: [
@@ -32,4 +36,5 @@ import { BoardsModule } from './boards/boards.module';
   ],
 })
 export class AppModule {}
+
 
