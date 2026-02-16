@@ -7,6 +7,18 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Variáveis de ambiente
+.env
+.env.local
+.env.*.local
+
+# Banco de dados
+*.sqlite
+*.sqlite3
+*.db
+backend/database.sqlite
+backend/database.*.sqlite
+
 # Arquivos de sistema
 .DS_Store
 .DS_Store?
