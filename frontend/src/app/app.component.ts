@@ -1,7 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { CommonModule } from "@angular/common";
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
 import { Board, Column, Card } from "./models/kanban.model";
 import { ApiService } from "./services/api.service";
+import { BoardComponent } from "./components/board/board.component";
 
 /**
  * Componente raiz da aplicação
@@ -13,6 +15,8 @@ import { ApiService } from "./services/api.service";
   templateUrl: "./app.component.html",
   styleUrls: ["./app.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, BoardComponent],
 })
 export class AppComponent implements OnInit {
   // Lista de boards

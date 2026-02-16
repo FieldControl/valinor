@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Board, Column, Card } from "../models/kanban.model";
@@ -16,7 +16,8 @@ export class ApiService {
   // URL base da API do backend (configurável por environment)
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  // Injeta HttpClient usando a função inject() (padrão moderno Angular)
+  private readonly http: HttpClient = inject(HttpClient);
 
   // ===== BOARDS =====
 
