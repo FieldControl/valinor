@@ -90,7 +90,7 @@ describe('ColumnsService', () => {
       boardRepository.findOne.mockResolvedValue(mockBoard);
       columnRepository.create.mockReturnValue(mockColumn);
       columnRepository.save.mockResolvedValue(mockColumn);
-      columnRepository.findOne.mockResolvedValue(null);
+      columnRepository.findOne.mockResolvedValue(mockColumn);
 
       const result = await service.create('board-1', createColumnDto);
 
@@ -100,6 +100,10 @@ describe('ColumnsService', () => {
       });
       expect(columnRepository.create).toHaveBeenCalled();
       expect(columnRepository.save).toHaveBeenCalled();
+      expect(columnRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'column-1' },
+        relations: ['cards'],
+      });
     });
 
     it('deve lançar NotFoundException se o board não existir', async () => {
@@ -187,7 +191,9 @@ describe('ColumnsService', () => {
 
       const updatedColumn = { ...mockColumn, ...updateColumnDto };
 
-      columnRepository.findOne.mockResolvedValue(mockColumn);
+      columnRepository.findOne
+        .mockResolvedValueOnce(mockColumn)
+        .mockResolvedValueOnce(updatedColumn);
       columnRepository.save.mockResolvedValue(updatedColumn);
 
       const result = await service.update('column-1', updateColumnDto);
@@ -228,7 +234,9 @@ describe('ColumnsService', () => {
 
       const updatedColumn = { ...mockColumn, order: 5 };
 
-      columnRepository.findOne.mockResolvedValue(mockColumn);
+      columnRepository.findOne
+        .mockResolvedValueOnce(mockColumn)
+        .mockResolvedValueOnce(updatedColumn);
       columnRepository.save.mockResolvedValue(updatedColumn);
 
       const result = await service.update('column-1', updateColumnDto);

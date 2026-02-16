@@ -74,6 +74,7 @@ describe('BoardsService', () => {
       // Setup dos mocks
       jest.spyOn(repository, 'create').mockReturnValue(mockBoard);
       jest.spyOn(repository, 'save').mockResolvedValue(mockBoard);
+      jest.spyOn(repository, 'findOne').mockResolvedValue(mockBoard);
 
       // Act - Executar ação
       const result = await service.create(createBoardDto);
@@ -82,6 +83,10 @@ describe('BoardsService', () => {
       expect(result).toEqual(mockBoard);
       expect(repository.create).toHaveBeenCalledWith(createBoardDto);
       expect(repository.save).toHaveBeenCalledWith(mockBoard);
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: { id: '1' },
+        relations: ['columns', 'columns.cards'],
+      });
     });
 
     it('deve lançar BadRequestException se o título for vazio', async () => {
@@ -179,12 +184,16 @@ describe('BoardsService', () => {
         description: 'Descrição Atualizada',
       };
 
-      // Setup dos mocks
-      jest.spyOn(repository, 'findOne').mockResolvedValue(mockBoard);
-      jest.spyOn(repository, 'save').mockResolvedValue({
+      const updatedBoard = {
         ...mockBoard,
         ...updateBoardDto,
-      });
+      };
+
+      // Setup dos mocks
+      jest.spyOn(repository, 'findOne')
+        .mockResolvedValueOnce(mockBoard) // Primeira chamada em findOne
+        .mockResolvedValueOnce(updatedBoard); // Segunda chamada em findOne no final
+      jest.spyOn(repository, 'save').mockResolvedValue(updatedBoard);
 
       // Act
       const result = await service.update('1', updateBoardDto);
