@@ -7,7 +7,7 @@
   >
     ⬅️
   </button>
-  <h2>{{ board?.title }}</h2>
+  <h2>{{ board.title }}</h2>
   <button
     data-testid="btn-add-column"
     (click)="toggleColumnForm()"
@@ -72,7 +72,7 @@
       <h3>{{ column.title }}</h3>
       <div class="column-actions">
         <span class="card-count"
-          >{{ column.cards?.length || 0 }} cartão(ns)</span
+          >{{ column.cards.length || 0 }} cartão(ns)</span
         >
         <button
           [attr.data-testid]="'btn-delete-column-' + column.id"

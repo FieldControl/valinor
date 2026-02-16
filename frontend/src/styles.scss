@@ -3,6 +3,8 @@
  * Incluindo reset, variáveis e estilos comuns
  */
 
+@use 'sass:color';
+
 /* ===== Variáveis de cores ===== */
 $primary-color: #3498db;
 $secondary-color: #2ecc71;
@@ -70,7 +72,7 @@ a {
   transition: color 0.3s ease;
 
   &:hover {
-    color: darken($primary-color, 10%);
+    color: color.scale($primary-color, $lightness: -10%);
     text-decoration: underline;
   }
 }
