@@ -1,0 +1,135 @@
+<!-- Cabeçalho da aplicação -->
+<header class="app-header">
+  <h1>📋 Kanban Board</h1>
+  <p>Gerenciador de projetos visual e intuitivo</p>
+</header>
+
+<!-- Mensagem de erro -->
+<div *ngIf="errorMessage" class="error-message">
+  ❌ {{ errorMessage }}
+</div>
+
+<!-- Indicador de carregamento -->
+<div *ngIf="isLoading" class="loading-spinner">
+  Carregando...
+</div>
+
+<!-- Container principal -->
+<main class="main-container">
+  <!-- Se nenhum board foi selecionado, mostra a lista -->
+  <div *ngIf="!selectedBoard; else boardView" class="boards-list-container">
+    <div class="list-header">
+      <h2>Meus Boards</h2>
+      <button
+        (click)="toggleBoardForm()"
+        class="btn btn-primary"
+        [disabled]="isLoading"
+      >
+        {{ showBoardForm ? '❌ Cancelar' : '➕ Novo Board' }}
+      </button>
+    </div>
+
+    <!-- Formulário de novo board -->
+    <div *ngIf="showBoardForm" class="form-container">
+      <form [formGroup]="boardForm" (ngSubmit)="createBoard()" class="board-form">
+        <div class="form-group">
+          <label for="title">Título do Board *</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            placeholder="Ex: Projeto Website"
+            class="input-field"
+          />
+          <span
+            *ngIf="
+              boardForm.get('title')?.invalid &&
+              boardForm.get('title')?.touched
+            "
+            class="error-text"
+          >
+            Título é obrigatório (mínimo 3 caracteres)
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Descrição</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            placeholder="Ex: Descrição do projeto..."
+            class="input-field"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-success"
+          [disabled]="boardForm.invalid || isLoading"
+        >
+          Criar Board
+        </button>
+      </form>
+    </div>
+
+    <!-- Lista de boards -->
+    <div class="boards-grid">
+      <div
+        *ngIf="boards.length === 0"
+        class="empty-state"
+      >
+        <p>📭 Nenhum board criado ainda</p>
+        <p>Clique em "Novo Board" para começar!</p>
+      </div>
+
+      <div
+        *ngFor="let board of boards"
+        class="board-card"
+        (click)="selectBoard(board.id)"
+      >
+        <div class="card-header">
+          <h3>{{ board.title }}</h3>
+          <button
+            (click)="deleteBoard(board.id); $event.stopPropagation()"
+            class="btn-icon btn-delete"
+            title="Deletar board"
+          >
+            🗑️
+          </button>
+        </div>
+        <p *ngIf="board.description" class="card-description">
+          {{ board.description }}
+        </p>
+        <div class="card-footer">
+          <span class="column-count">
+            📊 {{ board.columns?.length || 0 }} coluna(s)
+          </span>
+          <span class="date">{{ board.createdAt | date: 'short' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Se um board foi selecionado, mostra a visão de board -->
+  <ng-template #boardView>
+    <div class="board-view-container">
+      <div class="board-header">
+        <button (click)="closeBoard()" class="btn-icon btn-back" title="Voltar">
+          ⬅️
+        </button>
+        <h2>{{ selectedBoard?.title }}</h2>
+        <div></div> <!-- Spacer -->
+      </div>
+
+      <!-- Aqui virá o componente do Board com colunas e cartões -->
+      <p class="placeholder">
+        🚀 Componente de Board será implementado em breve...
+      </p>
+    </div>
+  </ng-template>
+</main>
+
+<!-- Rodapé -->
+<footer class="app-footer">
+  <p>© 2026 - Kanban Board | Desenvolvido com ❤️ usando Angular e NestJS</p>
+</footer>
