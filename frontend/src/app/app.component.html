@@ -17,6 +17,7 @@
     <div class="list-header">
       <h2>Meus Boards</h2>
       <button
+        data-testid="btn-create-board"
         (click)="toggleBoardForm()"
         class="btn btn-primary"
         [disabled]="isLoading"
@@ -36,6 +37,7 @@
           <label for="title">Título do Board *</label>
           <input
             id="title"
+            data-testid="input-board-title"
             type="text"
             formControlName="title"
             placeholder="Ex: Projeto Website"
@@ -61,7 +63,8 @@
           ></textarea>
         </div>
 
-        <button
+        <bdata-testid="btn-save-board"
+          utton
           type="submit"
           class="btn btn-success"
           [disabled]="boardForm.invalid || isLoading"
@@ -79,11 +82,13 @@
       </div>
 
       <div
-        *ngFor="let board of boards"
-        class="board-card"
+        [attr.data-testid]="'board-' + board.id"
         (click)="selectBoard(board.id)"
       >
         <div class="card-header">
+          <h3>{{ board.title }}</h3>
+          <button
+            [attr.data-testid]="'btn-delete-board'"s="card-header">
           <h3>{{ board.title }}</h3>
           <button
             (click)="deleteBoard(board.id); $event.stopPropagation()"

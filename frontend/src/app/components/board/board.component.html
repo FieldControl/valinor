@@ -9,6 +9,7 @@
   </button>
   <h2>{{ board?.title }}</h2>
   <button
+    data-testid="btn-add-column"
     (click)="toggleColumnForm()"
     class="btn btn-primary btn-mobile-full"
     [disabled]="isLoading"
@@ -32,6 +33,7 @@
       <label for="column-title">Título da Coluna *</label>
       <input
         id="column-title"
+        data-testid="input-column-title"
         type="text"
         formControlName="title"
         placeholder="Ex: To Do, In Progress, Done"
@@ -48,6 +50,7 @@
     </div>
 
     <button
+      data-testid="btn-save-column"
       type="submit"
       class="btn btn-success"
       [disabled]="columnForm.invalid || isLoading"
@@ -62,6 +65,7 @@
   <div
     *ngFor="let column of board?.columns; trackBy: trackByColumnId"
     class="column-wrapper"
+    [attr.data-testid]="'column-' + column.id"
   >
     <!-- Cabeçalho da coluna -->
     <div class="column-header">
@@ -71,6 +75,7 @@
           >{{ column.cards?.length || 0 }} cartão(ns)</span
         >
         <button
+          [attr.data-testid]="'btn-delete-column-' + column.id"
           (click)="deleteColumn(column.id)"
           class="btn-icon btn-delete"
           title="Deletar coluna"
@@ -96,10 +101,12 @@
         cdkDrag
         class="card"
         [cdkDragData]="card"
+        [attr.data-testid]="'card-' + card.id"
       >
         <div class="card-header">
           <h4>{{ card.title }}</h4>
           <button
+            [attr.data-testid]="'btn-delete-card-' + card.id"
             (click)="deleteCard(column.id, card.id)"
             class="btn-icon btn-delete btn-sm"
             title="Deletar cartão"
@@ -129,6 +136,7 @@
 
     <!-- Botão para adicionar novo cartão -->
     <button
+      [attr.data-testid]="'btn-add-card-' + column.id"
       (click)="toggleCardForm(column.id)"
       class="btn-add-card"
       [class.active]="selectedColumnId === column.id"
@@ -143,6 +151,7 @@
           <label for="card-title-{{ column.id }}">Título *</label>
           <input
             [id]="'card-title-' + column.id"
+            data-testid="input-card-title"
             type="text"
             formControlName="title"
             placeholder="Ex: Implementar feature..."
@@ -170,6 +179,7 @@
         </div>
 
         <button
+          data-testid="btn-save-card"
           type="submit"
           class="btn btn-success btn-block"
           [disabled]="cardForm.invalid || isLoading"
@@ -181,7 +191,7 @@
   </div>
 
   <!-- Botão para adicionar nova coluna (responsivo) -->
-  <div *ngIf="!showColumnForm" class="add-column-button-mobile">
+  <div *ngIf="!showColumnForm" class="add-column-button-mobile" data-testid="add-column-button-mobile">
     <button
       (click)="toggleColumnForm()"
       class="btn btn-primary btn-block"

@@ -1,0 +1,21 @@
+<div *ngIf="showConfirmDialog" class="modal-overlay" (click)="closeConfirmDialog()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h3>{{ confirmMessage }}</h3>
+    <div class="modal-actions">
+      <button
+        data-testid="btn-confirm-delete"
+        (click)="confirmDelete()"
+        class="btn btn-danger"
+      >
+        Confirmar
+      </button>
+      <button
+        data-testid="btn-cancel-delete"
+        (click)="closeConfirmDialog()"
+        class="btn btn-secondary"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
