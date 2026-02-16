@@ -1,0 +1,5 @@
+# Cypress
+node_modules/.cypress
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
