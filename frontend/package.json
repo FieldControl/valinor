@@ -4,6 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "ng": "ng",
+    "start": "ng serve --open",
+    "build": "ng build",
+    "build:prod": "ng build --configuration production",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -22,6 +26,8 @@
     "zone.js": "^0.16.0"
   },
   "devDependencies": {
+    "@angular-devkit/build-angular": "^21.1.4",
+    "@angular/build": "^21.1.4",
     "@angular/cli": "^21.1.4",
     "@angular/compiler": "^21.1.4",
     "@angular/compiler-cli": "^21.1.4",

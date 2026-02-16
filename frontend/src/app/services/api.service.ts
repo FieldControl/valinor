@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Board, Column, Card } from "../models/kanban.model";
+import { environment } from "../../environments/environment";
 
 /**
  * Serviço de API
@@ -12,8 +13,8 @@ import { Board, Column, Card } from "../models/kanban.model";
   providedIn: "root",
 })
 export class ApiService {
-  // URL base da API do backend
-  private apiUrl = "http://localhost:3000";
+  // URL base da API do backend (configurável por environment)
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
