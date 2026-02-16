@@ -1,8 +1,4 @@
 import {
- 
- 
- ,
-
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -34,8 +30,6 @@ export class ColumnsService {
    */
   async create(
     boardId: string,
-     ,
-   
     createColumnDto: CreateColumnDto,
   ): Promise<ColumnEntity> {
     // Valida se o board existe
@@ -46,7 +40,8 @@ export class ColumnsService {
       throw new NotFoundException(`Board com ID ${boardId} não foi encontrado`);
     }
 
-    // Valida o t  (!createColumnDto.title || createColumnDto.title.trim() === '') {
+    // Valida o título
+    if (!createColumnDto.title || createColumnDto.title.trim() === '') {
       throw new BadRequestException('O título da coluna é obrigatório');
     }
 
@@ -66,8 +61,6 @@ export class ColumnsService {
   /**
    * Busca todas as colunas de um board
    * @param boardId - ID do board
-     ,
-   
    * @returns Lista de colunas ordenadas
    */
   async findByBoard(boardId: string): Promise<ColumnEntity[]> {

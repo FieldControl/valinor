@@ -1,8 +1,4 @@
 import {
- 
- 
- ,
-
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -33,7 +29,7 @@ export class BoardsService {
     // Valida se o título foi fornecido
     if (!createBoardDto.title || createBoardDto.title.trim() === '') {
       throw new BadRequestException('O título do board é obrigatório');
-}
+    }
 
     // Cria a instância do board
     const board = this.boardRepository.create(createBoardDto);
@@ -77,10 +73,7 @@ export class BoardsService {
 
   /**
    * Atualiza um board existente
-   * @param id 
-    - ID do boa
-   rd,
-  
+   * @param id - ID do board
    * @param updateBoardDto - Dados a atualizar
    * @returns O board atualizado
    */

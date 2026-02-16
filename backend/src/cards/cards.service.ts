@@ -1,8 +1,4 @@
 import {
- 
- 
- ,
-
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -37,9 +33,7 @@ export class CardsService {
     createCardDto: CreateCardDto,
   ): Promise<CardEntity> {
     // Valida se a coluna existe
-    const column = await this.colu
-        mnRepository.findOne({,
-      
+    const column = await this.columnRepository.findOne({
       where: { id: columnId },
     });
     if (!column) {
@@ -71,9 +65,7 @@ export class CardsService {
    * @param columnId - ID da coluna
    * @returns Lista de cartões ordenados
    */
-  async findByColumn(columnId: str
-        ing): Promise<CardEntity[]> {,
-      
+  async findByColumn(columnId: string): Promise<CardEntity[]> {
     // Valida se a coluna existe
     const column = await this.columnRepository.findOne({
       where: { id: columnId },
@@ -104,7 +96,10 @@ export class CardsService {
 
     return card;
   }
-** Atualiza um cartão existent * Permite mover o cartão para outra coluna atualizando o columnId
+
+  /**
+   * Atualiza um cartão existente
+   * Permite mover o cartão para outra coluna atualizando o columnId
    * @param id - ID do cartão
    * @param updateCardDto - Dados a atualizar
    * @returns O cartão atualizado
@@ -143,7 +138,7 @@ export class CardsService {
       }
 
       card.columnId = updateCardDto.columnId;
-      // Recalcula a ordem naowa coluna se não fornecida
+      // Recalcula a ordem na nova coluna se não fornecida
       if (updateCardDto.order === undefined) {
         card.order = await this.getNextOrder(updateCardDto.columnId);
       }

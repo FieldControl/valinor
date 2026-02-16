@@ -11,10 +11,6 @@ import {
 } from '@nestjs/common';
 import { BoardsService } from './boards.service';
 import {
- 
- 
- ,
-
   CreateBoardDto,
   UpdateBoardDto,
   BoardResponseDto,
