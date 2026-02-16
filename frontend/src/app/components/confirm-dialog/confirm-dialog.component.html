@@ -1,12 +1,13 @@
-<div *ngIf="isOpen" class="modal-overlay" (click)="onCancel()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    <h3>{{ title }}</h3>
-    <p class="modal-message">{{ message }}</p>
+<dialog *ngIf="isOpen" class="modal-overlay" [open]="isOpen" (click)="onCancel()">
+  <div class="modal-content" role="alertdialog" aria-label="Confirmação de deleção" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>{{ title }}</h2>
+    <p class="modal-message" id="modal-description">{{ message }}</p>
     <div class="modal-actions">
       <button
         data-testid="btn-confirm-delete"
         (click)="onConfirm()"
         class="btn btn-danger"
+        aria-label="Confirmar e deletar"
       >
         {{ confirmText }}
       </button>
@@ -14,9 +15,10 @@
         data-testid="btn-cancel-delete"
         (click)="onCancel()"
         class="btn btn-secondary"
+        aria-label="Cancelar operação"
       >
         {{ cancelText }}
       </button>
     </div>
   </div>
-</div>
+</dialog>

@@ -41,7 +41,7 @@
     }
   }
 
-  h3 {
+  h2 {
     margin: 0 0 0.5rem 0;
     color: #dc3545;
     font-size: 1.3rem;
@@ -50,11 +50,6 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-
-    &::before {
-      content: '⚠️';
-      font-size: 1.5rem;
-    }
   }
 }
 
@@ -72,6 +67,7 @@
 
   .btn {
     padding: 0.85rem 2rem;
+    background: transparent;
     border: none;
     border-radius: 6px;
     cursor: pointer;
