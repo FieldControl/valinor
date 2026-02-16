@@ -17,7 +17,7 @@
 <!-- Container principal -->
 <main class="main-container">
   <!-- Se nenhum board foi selecionado, mostra a lista -->
-  <div *ngIf="!selectedBoard; else boardView" class="boards-list-container">
+  <div *ngIf="!selectedBoard" class="boards-list-container">
     <div class="list-header">
       <h2>Meus Boards</h2>
       <button
@@ -110,23 +110,10 @@
     </div>
   </div>
 
-  <!-- Se um board foi selecionado, mostra a visão de board -->
-  <ng-template #boardView>
-    <div class="board-view-container">
-      <div class="board-header">
-        <button (click)="closeBoard()" class="btn-icon btn-back" title="Voltar">
-          ⬅️
-        </button>
-        <h2>{{ selectedBoard?.title }}</h2>
-        <div></div> <!-- Spacer -->
-      </div>
-
-      <!-- Aqui virá o componente do Board com colunas e cartões -->
-      <p class="placeholder">
-        🚀 Componente de Board será implementado em breve...
-      </p>
-    </div>
-  </ng-template>
+  <!-- Se um board foi selecionado, mostra o componente do Board -->
+  <div *ngIf="selectedBoard" class="board-view-container">
+    <app-board [board]="selectedBoard!" (back)="closeBoard()"></app-board>
+  </div>
 </main>
 
 <!-- Rodapé -->

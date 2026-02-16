@@ -1,0 +1,206 @@
+<!-- Cabeçalho do board -->
+<div class="board-header">
+  <button
+    (click)="onBack()"
+    class="btn-icon btn-back"
+    title="Voltar para boards"
+  >
+    ⬅️
+  </button>
+  <h2>{{ board?.title }}</h2>
+  <button
+    (click)="toggleColumnForm()"
+    class="btn btn-primary btn-mobile-full"
+    [disabled]="isLoading"
+  >
+    {{ showColumnForm ? '❌ Cancelar' : '➕ Nova Coluna' }}
+  </button>
+</div>
+
+<!-- Descrição do board (se existir) -->
+<div *ngIf="board?.description" class="board-description">
+  <p>{{ board.description }}</p>
+</div>
+
+<!-- Mensagem de erro -->
+<div *ngIf="errorMessage" class="error-message">
+  ❌ {{ errorMessage }}
+</div>
+
+<!-- Formulário de nova coluna -->
+<div *ngIf="showColumnForm" class="form-container">
+  <form [formGroup]="columnForm" (ngSubmit)="createColumn()" class="form">
+    <div class="form-group">
+      <label for="column-title">Título da Coluna *</label>
+      <input
+        id="column-title"
+        type="text"
+        formControlName="title"
+        placeholder="Ex: To Do, In Progress, Done"
+        class="input-field"
+      />
+      <span
+        *ngIf="
+          columnForm.get('title')?.invalid &&
+          columnForm.get('title')?.touched
+        "
+        class="error-text"
+      >
+        Título é obrigatório (mínimo 3 caracteres)
+      </span>
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-success"
+      [disabled]="columnForm.invalid || isLoading"
+    >
+      Criar Coluna
+    </button>
+  </form>
+</div>
+
+<!-- Colunas (com drag-drop) -->
+<div class="columns-container">
+  <div
+    *ngFor="let column of board?.columns; trackBy: trackByColumnId"
+    class="column-wrapper"
+  >
+    <!-- Cabeçalho da coluna -->
+    <div class="column-header">
+      <h3>{{ column.title }}</h3>
+      <div class="column-actions">
+        <span class="card-count">{{ column.cards?.length || 0 }} cartão(ns)</span>
+        <button
+          (click)="deleteColumn(column.id)"
+          class="btn-icon btn-delete"
+          title="Deletar coluna"
+          [disabled]="isLoading"
+        >
+          🗑️
+        </button>
+      </div>
+    </div>
+
+    <!-- Área de drag-drop para cartões -->
+    <div
+      cdkDropList
+      [id]="column.id"
+      [cdkDropListData]="column.cards"
+      cdkDropListSortingDisabled
+      class="cards-drop-zone"
+      (cdkDropListDropped)="drop($event)"
+    >
+      <!-- Cartões -->
+      <div
+        *ngFor="let card of column.cards; trackBy: trackByCardId"
+        cdkDrag
+        class="card"
+        [cdkDragData]="card"
+      >
+        <div class="card-header">
+          <h4>{{ card.title }}</h4>
+          <button
+            (click)="deleteCard(column.id, card.id)"
+            class="btn-icon btn-delete btn-sm"
+            title="Deletar cartão"
+            [disabled]="isLoading"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p *ngIf="card.description" class="card-description">
+          {{ card.description }}
+        </p>
+
+        <div class="card-footer">
+          <span class="date">{{ card.createdAt | date: 'short' }}</span>
+        </div>
+
+        <!-- Drag hint -->
+        <div class="drag-hint" *cdkDragPlaceholder></div>
+      </div>
+
+      <!-- Estado vazio -->
+      <div
+        *ngIf="(column.cards?.length || 0) === 0"
+        class="empty-column"
+      >
+        <p>Arraste cartões aqui</p>
+      </div>
+    </div>
+
+    <!-- Botão para adicionar novo cartão -->
+    <button
+      (click)="toggleCardForm(column.id)"
+      class="btn-add-card"
+      [class.active]="selectedColumnId === column.id"
+    >
+      {{ selectedColumnId === column.id
+        ? '❌ Cancelar'
+        : '➕ Novo Cartão' }}
+    </button>
+
+    <!-- Formulário de novo cartão -->
+    <div
+      *ngIf="selectedColumnId === column.id"
+      class="card-form-container"
+    >
+      <form [formGroup]="cardForm" (ngSubmit)="createCard()" class="form">
+        <div class="form-group">
+          <label for="card-title-{{ column.id }}">Título *</label>
+          <input
+            [id]="'card-title-' + column.id"
+            type="text"
+            formControlName="title"
+            placeholder="Ex: Implementar feature..."
+            class="input-field"
+          />
+          <span
+            *ngIf="
+              cardForm.get('title')?.invalid &&
+              cardForm.get('title')?.touched
+            "
+            class="error-text"
+          >
+            Título é obrigatório
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="card-desc-{{ column.id }}">Descrição</label>
+          <textarea
+            [id]="'card-desc-' + column.id"
+            formControlName="description"
+            placeholder="Descrição do cartão..."
+            class="input-field"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-success btn-block"
+          [disabled]="cardForm.invalid || isLoading"
+        >
+          Criar Cartão
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Botão para adicionar nova coluna (responsivo) -->
+  <div
+    *ngIf="!showColumnForm"
+    class="add-column-button-mobile"
+  >
+    <button
+      (click)="toggleColumnForm()"
+      class="btn btn-primary btn-block"
+      [disabled]="isLoading"
+    >
+      ➕ Adicionar Coluna
+    </button>
+  </div>
+</div>

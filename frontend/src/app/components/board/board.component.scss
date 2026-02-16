@@ -1,0 +1,424 @@
+/* Cores */
+$primary-color: #3498db;
+$secondary-color: #2ecc71;
+$danger-color: #e74c3c;
+$text-color: #2c3e50;
+$border-color: #bdc3c7;
+$shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
+
+/* Cabeçalho do board */
+.board-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: $shadow;
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 2rem;
+    color: $text-color;
+  }
+
+  button {
+    white-space: nowrap;
+  }
+}
+
+/* Descrição do board */
+.board-description {
+  background: #f9f9f9;
+  border-left: 4px solid $primary-color;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border-radius: 4px;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* Mensagem de erro */
+.error-message {
+  background-color: #ffe6e6;
+  border-left: 4px solid $danger-color;
+  color: $danger-color;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Container de formulário */
+.form-container {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: $shadow;
+}
+
+/* Estilos do formulário */
+.form {
+  max-width: 600px;
+
+  .form-group {
+    margin-bottom: 1rem;
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: $text-color;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid $border-color;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.3s;
+
+      &:focus {
+        outline: none;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      }
+    }
+
+    textarea.input-field {
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .error-text {
+      display: block;
+      color: $danger-color;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+  }
+}
+
+/* Container de colunas */
+.columns-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+/* Coluna */
+.column-wrapper {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: $shadow;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+/* Cabeçalho da coluna */
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
+
+  h3 {
+    margin: 0;
+    color: $text-color;
+    font-size: 1.25rem;
+  }
+
+  .column-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    .card-count {
+      font-size: 0.9rem;
+      color: #95a5a6;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Zona de drop para cartões */
+.cards-drop-zone {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 200px;
+  border-radius: 4px;
+  padding: 0.5rem;
+  background: #f9f9f9;
+  margin-bottom: 1rem;
+
+  /* Mostrar dica de drop quando dragging */
+  &.cdk-drop-list-dragging {
+    border: 2px dashed $primary-color;
+    background: #e8f4f8;
+  }
+}
+
+/* Cartão */
+.card {
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: 4px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  cursor: move;
+  transition: all 0.2s ease;
+  box-shadow: $shadow;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+
+  /* Quando está sendo dragged */
+  &.cdk-drag-preview {
+    border-color: $primary-color;
+    background: #e8f4f8;
+    box-shadow: $shadow-lg;
+    opacity: 0.95;
+  }
+
+  /* Placeholder quando sendo movido */
+  &.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 0.5rem;
+
+    h4 {
+      margin: 0;
+      color: $text-color;
+      font-size: 1rem;
+      flex: 1;
+      word-break: break-word;
+    }
+  }
+
+  .card-description {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .card-footer {
+    font-size: 0.85rem;
+    color: #95a5a6;
+
+    .date {
+      display: block;
+    }
+  }
+}
+
+/* Placeholder do drag */
+.drag-hint {
+  min-height: 2px;
+}
+
+/* Estado vazio da coluna */
+.empty-column {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #bdc3c7;
+  font-style: italic;
+}
+
+/* Botão para adicionar cartão */
+.btn-add-card {
+  width: 100%;
+  padding: 0.75rem;
+  background: white;
+  border: 2px dashed $primary-color;
+  border-radius: 4px;
+  color: $primary-color;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+
+  &:hover {
+    background: #e8f4f8;
+    border-color: #2980b9;
+  }
+
+  &.active {
+    background: #e8f4f8;
+    border-color: #2980b9;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Container do formulário de cartão */
+.card-form-container {
+  background: #f9f9f9;
+  border-radius: 4px;
+  padding: 1rem;
+  border: 1px solid $border-color;
+  margin-top: 0.5rem;
+
+  .form {
+    max-width: none;
+
+    .form-group {
+      margin-bottom: 0.75rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      label {
+        font-size: 0.9rem;
+      }
+
+      .input-field {
+        font-size: 0.9rem;
+        padding: 0.5rem;
+      }
+    }
+  }
+}
+
+/* Botões genéricos */
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: $shadow;
+  }
+
+  &.btn-primary {
+    background-color: $primary-color;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #2980b9;
+    }
+  }
+
+  &.btn-success {
+    background-color: $secondary-color;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #27ae60;
+    }
+  }
+
+  &.btn-block {
+    width: 100%;
+  }
+
+  &.btn-mobile-full {
+    @media (max-width: 768px) {
+      width: 100%;
+    }
+  }
+
+  &.btn-icon {
+    padding: 0.5rem;
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+
+    &:hover:not(:disabled) {
+      background-color: #f0f0f0;
+    }
+
+    &.btn-back {
+      &:hover:not(:disabled) {
+        background-color: #e8f4f8;
+      }
+    }
+
+    &.btn-delete {
+      &:hover:not(:disabled) {
+        background-color: #ffe6e6;
+      }
+
+      &.btn-sm {
+        padding: 0.25rem;
+        font-size: 1rem;
+      }
+    }
+  }
+}
+
+/* Botão para adicionar coluna (mobile) */
+.add-column-button-mobile {
+  display: none;
+  padding: 1rem 0;
+
+  @media (max-width: 768px) {
+    display: block;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .board-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    h2 {
+      flex-basis: 100%;
+      font-size: 1.5rem;
+    }
+
+    button {
+      flex: 1;
+      min-width: 150px;
+    }
+  }
+
+  .columns-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .column-wrapper {
+    max-height: none;
+  }
+
+  .cards-drop-zone {
+    max-height: 400px;
+  }
+}
