@@ -1,98 +1,235 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Kanban Backend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API robusta para gerenciamento de um Kanban board, desenvolvida com **NestJS** e **TypeORM**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tecnologias Utilizadas
 
-## Description
+- **NestJS** - Framework Node.js progressivo e escalável
+- **TypeORM** - ORM para Node.js com suporte a TypeScript
+- **SQLite3** - Banco de dados leve para desenvolvimento
+- **Jest** - Framework de testes
+- **Class-validator** - Validação de dados
+- **TypeScript** - Linguagem tipada
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Arquitetura
 
-## Project setup
+A API segue a arquitetura modular do NestJS com a estrutura:
 
-```bash
-$ npm install
+```
+src/
+├── database/          # Configuração do banco de dados
+├── entities/          # Entidades TypeORM (Board, Column, Card)
+├── dto/              # Data Transfer Objects para validação
+├── boards/           # Módulo de Boards (controller, service, testes)
+├── columns/          # Módulo de Columns (controller, service, testes)
+├── cards/            # Módulo de Cards (controller, service, testes)
+└── app.module.ts     # Módulo principal
 ```
 
-## Compile and run the project
+## Princípios de Design
+
+✅ **SOLID Principles** - Código modular e extensível
+✅ **Separation of Concerns** - Cada módulo tem responsabilidade única
+✅ **Dependency Injection** - Uso nativo do NestJS
+✅ **Clean Code** - Código legível e bem documentado
+## Princípios de Design
+
+✅ **SOLID Principles** - Código modular e extensível
+✅ **Separation of Concerns** - Cada módulo tem responsabilidade única
+✅ **Dependency Injection** - Uso nativo do NestJS
+✅ **Clean Code** - Código legível e bem documentado
+✅ **Teste-Driven** - Cobertura >= 80% de testes
+
+## 🚀 Instalação e Execução
+
+### Pré-requisitos
+- Node.js >= 18
+- npm ou yarn
+
+### Instalação das dependências
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### Executar em desenvolvimento (com watch mode)
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run start:dev
 ```
 
-## Deployment
+A API estará disponível em `http://localhost:3000`
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Build para produção
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run build
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Executar em produção
 
-## Resources
+```bash
+npm run start:prod
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## 🧪 Testes
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Executar todos os testes
 
-## Support
+```bash
+npm run test
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Executar testes em modo watch
 
-## Stay in touch
+```bash
+npm run test:watch
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Gerar relatório de cobertura
 
-## License
+```bash
+npm run test:cov
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Testes E2E
+
+```bash
+npm run test:e2e
+```
+
+## 📚 Endpoints da API
+
+### Boards
+- `POST /boards` - Criar um novo board
+- `GET /boards` - Listar todos os boards
+- `GET /boards/:id` - Obter detalhes de um board completo
+- `PATCH /boards/:id` - Atualizar um board
+- `DELETE /boards/:id` - Deletar um board e suas dependências
+
+### Columns
+- `POST /boards/:boardId/columns` - Criar coluna em um board
+- `GET /boards/:boardId/columns` - Listar colunas de um board
+- `GET /boards/:boardId/columns/:id` - Obter detalhes de uma coluna
+- `PATCH /boards/:boardId/columns/:id` - Atualizar uma coluna
+- `DELETE /boards/:boardId/columns/:id` - Deletar uma coluna
+
+### Cards
+- `POST /columns/:columnId/cards` - Criar cartão em uma coluna
+- `GET /columns/:columnId/cards` - Listar cartões de uma coluna
+- `GET /columns/:columnId/cards/:id` - Obter detalhes de um cartão
+- `PATCH /columns/:columnId/cards/:id` - Atualizar cartão ou mover para outra coluna
+- `DELETE /columns/:columnId/cards/:id` - Deletar um cartão
+
+## 📋 Exemplo de Uso
+
+### 1. Criar um Board
+
+```bash
+curl -X POST http://localhost:3000/boards \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Projeto Kanban",
+    "description": "Meu primeiro board"
+  }'
+```
+
+**Resposta:**
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "title": "Projeto Kanban",
+  "description": "Meu primeiro board",
+  "columns": [],
+  "createdAt": "2026-02-16T14:00:00.000Z",
+  "updatedAt": "2026-02-16T14:00:00.000Z"
+}
+```
+
+### 2. Criar Colunas
+
+```bash
+curl -X POST http://localhost:3000/boards/550e8400-e29b-41d4-a716-446655440000/columns \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "To Do",
+    "order": 0
+  }'
+```
+
+### 3. Criar Cartões
+
+```bash
+curl -X POST http://localhost:3000/columns/{columnId}/cards \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Implementar autenticação",
+    "description": "Adicionar JWT",
+    "order": 0
+  }'
+```
+
+### 4. Mover Cartão (Drag and Drop)
+
+```bash
+curl -X PATCH http://localhost:3000/columns/{columnId}/cards/{cardId} \
+  -H "Content-Type: application/json" \
+  -d '{
+    "columnId": "novo-column-id",
+    "order": 0
+  }'
+```
+
+## 📁 Estrutura de Pastas
+
+```
+backend/
+├── src/
+│   ├── database/
+│   │   └── database.module.ts          # Configuração do TypeORM
+│   ├── entities/
+│   │   ├── board.entity.ts             # Entidade de Board
+│   │   ├── column.entity.ts            # Entidade de Column
+│   │   └── card.entity.ts              # Entidade de Card
+│   ├── dto/
+│   │   ├── board.dto.ts                # DTOs de Board
+│   │   ├── column.dto.ts               # DTOs de Column
+│   │   └── card.dto.ts                 # DTOs de Card
+│   ├── boards/
+│   │   ├── boards.controller.ts        # Controller de Boards
+│   │   ├── boards.service.ts           # Service de Boards
+│   │   ├── boards.service.spec.ts      # Testes de Boards
+│   │   └── boards.module.ts            # Módulo de Boards
+│   ├── columns/
+│   │   ├── columns.controller.ts       # Controller de Columns
+│   │   ├── columns.service.ts          # Service de Columns
+│   │   ├── columns.service.spec.ts     # Testes de Columns
+│   │   └── columns.module.ts           # Módulo de Columns
+│   ├── cards/
+│   │   ├── cards.controller.ts         # Controller de Cards
+│   │   ├── cards.service.ts            # Service de Cards
+│   │   ├── cards.service.spec.ts       # Testes de Cards
+│   │   └── cards.module.ts             # Módulo de Cards
+│   ├── app.module.ts                   # Módulo raiz
+│   └── main.ts                         # Arquivo de inicialização
+├── test/
+│   ├── app.e2e-spec.ts                 # Testes E2E
+│   └── jest-e2e.json                   # Configuração de testes E2E
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+## 🔒 Validação e Segurança
+
+- Validação de dados via `class-validator` em todos os DTOs
+- Tipos TypeScript com `strict mode` habilitado
+- Tratamento centralizado de erros
+- Proteção contra dados injetos via `whitelist` do ValidationPipe
+
+## 📖 Documentação do Código
+
+Todos os arquivos incluem comentários em português explicando:
+- O propósito de cada classe/função
+- Parâmetros e retornos
+- Regras de negócio importante
