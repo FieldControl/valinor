@@ -63,8 +63,8 @@
           ></textarea>
         </div>
 
-        <bdata-testid="btn-save-board"
-          utton
+        <button
+          data-testid="btn-save-board"
           type="submit"
           class="btn btn-success"
           [disabled]="boardForm.invalid || isLoading"
@@ -82,15 +82,15 @@
       </div>
 
       <div
+        *ngFor="let board of boards"
+        class="board-card"
         [attr.data-testid]="'board-' + board.id"
         (click)="selectBoard(board.id)"
       >
         <div class="card-header">
           <h3>{{ board.title }}</h3>
           <button
-            [attr.data-testid]="'btn-delete-board'"s="card-header">
-          <h3>{{ board.title }}</h3>
-          <button
+            [attr.data-testid]="'btn-delete-board'"
             (click)="deleteBoard(board.id); $event.stopPropagation()"
             class="btn-icon btn-delete"
             title="Deletar board"
