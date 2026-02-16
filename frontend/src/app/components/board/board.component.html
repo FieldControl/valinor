@@ -201,3 +201,14 @@
     </button>
   </div>
 </div>
+
+<!-- Dialog de Confirmação -->
+<app-confirm-dialog
+  [isOpen]="showConfirmDialog"
+  [title]="confirmTitle"
+  [message]="confirmMessage"
+  [confirmText]="'Deletar'"
+  [cancelText]="'Cancelar'"
+  (confirm)="onConfirmAction()"
+  (cancel)="closeConfirmDialog()"
+></app-confirm-dialog>

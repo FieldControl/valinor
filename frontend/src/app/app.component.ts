@@ -1,9 +1,10 @@
-import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
 import { Board, Column, Card } from "./models/kanban.model";
 import { ApiService } from "./services/api.service";
 import { BoardComponent } from "./components/board/board.component";
+import { ConfirmDialogComponent } from "./components/confirm-dialog/confirm-dialog.component";
 
 /**
  * Componente raiz da aplicação
@@ -16,7 +17,7 @@ import { BoardComponent } from "./components/board/board.component";
   styleUrls: ["./app.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, BoardComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, BoardComponent, ConfirmDialogComponent],
 })
 export class AppComponent implements OnInit {
   // Lista de boards
@@ -37,9 +38,16 @@ export class AppComponent implements OnInit {
   // Mensagem de erro
   errorMessage = "";
 
+  // Controle do dialog de confirmação
+  showConfirmDialog = false;
+  confirmMessage = "";
+  confirmTitle = "";
+  confirmAction: (() => void) | null = null;
+
   constructor(
     private apiService: ApiService,
     private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
   ) {
     // Inicializar formulário
     this.boardForm = this.fb.group({
@@ -67,10 +75,12 @@ export class AppComponent implements OnInit {
       next: (boards) => {
         this.boards = boards;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage = "Erro ao carregar boards: " + error.message;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -88,10 +98,12 @@ export class AppComponent implements OnInit {
       next: (board) => {
         this.selectedBoard = board;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage = "Erro ao carregar board: " + error.message;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -114,10 +126,12 @@ export class AppComponent implements OnInit {
         this.boardForm.reset();
         this.showBoardForm = false;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage = "Erro ao criar board: " + error.message;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -127,26 +141,63 @@ export class AppComponent implements OnInit {
    * @param boardId - ID do board a deletar
    */
   deleteBoard(boardId: string): void {
-    if (!confirm("Tem certeza que deseja deletar este board?")) {
-      return;
+    this.openConfirmDialog(
+      "Deletar Board",
+      "Você tem certeza que deseja deletar este board? Todos os cartões e colunas também serão deletados. Esta ação não pode ser desfeita.",
+      () => {
+        this.isLoading = true;
+        this.errorMessage = "";
+
+        this.apiService.deleteBoard(boardId).subscribe({
+          next: () => {
+            this.boards = this.boards.filter((b) => b.id !== boardId);
+            if (this.selectedBoard?.id === boardId) {
+              this.selectedBoard = null;
+            }
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+          error: (error) => {
+            this.errorMessage = "Erro ao deletar board: " + error.message;
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+        });
+      }
+    );
+  }
+
+  /**
+   * Abre o dialogo de confirmação
+   * @param title - Título do dialogo
+   * @param message - Mensagem de confirmação
+   * @param action - Ação a ser executada se confirmado
+   */
+  openConfirmDialog(title: string, message: string, action: () => void): void {
+    this.confirmTitle = title;
+    this.confirmMessage = message;
+    this.confirmAction = action;
+    this.showConfirmDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Fecha o dialogo de confirmação
+   */
+  closeConfirmDialog(): void {
+    this.showConfirmDialog = false;
+    this.confirmAction = null;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Confirma a ação do dialogo
+   */
+  onConfirmAction(): void {
+    if (this.confirmAction) {
+      this.confirmAction();
     }
-
-    this.isLoading = true;
-    this.errorMessage = "";
-
-    this.apiService.deleteBoard(boardId).subscribe({
-      next: () => {
-        this.boards = this.boards.filter((b) => b.id !== boardId);
-        if (this.selectedBoard?.id === boardId) {
-          this.selectedBoard = null;
-        }
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.errorMessage = "Erro ao deletar board: " + error.message;
-        this.isLoading = false;
-      },
-    });
+    this.closeConfirmDialog();
   }
 
   /**

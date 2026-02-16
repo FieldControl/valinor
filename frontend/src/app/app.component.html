@@ -117,6 +117,17 @@
   </div>
 </main>
 
+<!-- Dialog de Confirmação -->
+<app-confirm-dialog
+  [isOpen]="showConfirmDialog"
+  [title]="confirmTitle"
+  [message]="confirmMessage"
+  [confirmText]="'Deletar'"
+  [cancelText]="'Cancelar'"
+  (confirm)="onConfirmAction()"
+  (cancel)="closeConfirmDialog()"
+></app-confirm-dialog>
+
 <!-- Rodapé -->
 <footer class="app-footer">
   <p>© 2026 - Kanban Board | Desenvolvido com ❤️ usando Angular e NestJS</p>

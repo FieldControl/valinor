@@ -5,6 +5,7 @@ import {
   EventEmitter,
   OnInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
@@ -18,6 +19,7 @@ import {
   CdkDrag,
   CdkDragPlaceholder,
 } from "@angular/cdk/drag-drop";
+import { ConfirmDialogComponent } from "../confirm-dialog/confirm-dialog.component";
 
 /**
  * Componente Board
@@ -30,7 +32,7 @@ import {
   styleUrls: ["./board.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, CdkDropList, CdkDrag, CdkDragPlaceholder],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, CdkDropList, CdkDrag, CdkDragPlaceholder, ConfirmDialogComponent],
 })
 export class BoardComponent implements OnInit {
   // Board a ser exibido
@@ -57,9 +59,16 @@ export class BoardComponent implements OnInit {
   // Mensagem de erro
   errorMessage = "";
 
+  // Controle do dialog de confirmação
+  showConfirmDialog = false;
+  confirmMessage = "";
+  confirmTitle = "";
+  confirmAction: (() => void) | null = null;
+
   constructor(
     private apiService: ApiService,
     private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
   ) {
     // Inicializar formulários
     this.columnForm = this.fb.group({
@@ -99,10 +108,12 @@ export class BoardComponent implements OnInit {
           this.columnForm.reset();
           this.showColumnForm = false;
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
         error: (error) => {
           this.errorMessage = "Erro ao criar coluna: " + error.message;
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -112,27 +123,29 @@ export class BoardComponent implements OnInit {
    * @param columnId - ID da coluna
    */
   deleteColumn(columnId: string): void {
-    if (
-      !confirm("Tem certeza que deseja deletar esta coluna e seus cartões?")
-    ) {
-      return;
-    }
+    this.openConfirmDialog(
+      "Deletar Coluna",
+      "Você tem certeza que deseja deletar esta coluna e todos os seus cartões? Esta ação não pode ser desfeita.",
+      () => {
+        this.isLoading = true;
+        this.errorMessage = "";
 
-    this.isLoading = true;
-    this.errorMessage = "";
-
-    this.apiService.deleteColumn(this.board.id, columnId).subscribe({
-      next: () => {
-        this.board.columns = this.board.columns.filter(
-          (c) => c.id !== columnId,
-        );
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.errorMessage = "Erro ao deletar coluna: " + error.message;
-        this.isLoading = false;
-      },
-    });
+        this.apiService.deleteColumn(this.board.id, columnId).subscribe({
+          next: () => {
+            this.board.columns = this.board.columns.filter(
+              (c) => c.id !== columnId,
+            );
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+          error: (error) => {
+            this.errorMessage = "Erro ao deletar coluna: " + error.message;
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+        });
+      }
+    );
   }
 
   /**
@@ -166,10 +179,12 @@ export class BoardComponent implements OnInit {
           this.cardForm.reset();
           this.selectedColumnId = null;
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
         error: (error) => {
           this.errorMessage = "Erro ao criar cartão: " + error.message;
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -180,26 +195,30 @@ export class BoardComponent implements OnInit {
    * @param cardId - ID do cartão
    */
   deleteCard(columnId: string, cardId: string): void {
-    if (!confirm("Tem certeza que deseja deletar este cartão?")) {
-      return;
-    }
+    this.openConfirmDialog(
+      "Deletar Cartão",
+      "Você tem certeza que deseja deletar este cartão? Esta ação não pode ser desfeita.",
+      () => {
+        this.isLoading = true;
+        this.errorMessage = "";
 
-    this.isLoading = true;
-    this.errorMessage = "";
-
-    this.apiService.deleteCard(columnId, cardId).subscribe({
-      next: () => {
-        const column = this.board.columns.find((c) => c.id === columnId);
-        if (column) {
-          column.cards = column.cards.filter((c) => c.id !== cardId);
-        }
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.errorMessage = "Erro ao deletar cartão: " + error.message;
-        this.isLoading = false;
-      },
-    });
+        this.apiService.deleteCard(columnId, cardId).subscribe({
+          next: () => {
+            const column = this.board.columns.find((c) => c.id === columnId);
+            if (column) {
+              column.cards = column.cards.filter((c) => c.id !== cardId);
+            }
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+          error: (error) => {
+            this.errorMessage = "Erro ao deletar cartão: " + error.message;
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          },
+        });
+      }
+    );
   }
 
   /**
@@ -214,6 +233,7 @@ export class BoardComponent implements OnInit {
         event.previousIndex,
         event.currentIndex,
       );
+      this.cdr.markForCheck();
 
       // Atualizar order no backend
       const columnId = event.container.id;
@@ -235,6 +255,7 @@ export class BoardComponent implements OnInit {
         event.previousIndex,
         event.currentIndex,
       );
+      this.cdr.markForCheck();
 
       // Atualizar columnId no backend
       const card = event.container.data[event.currentIndex];
@@ -255,6 +276,7 @@ export class BoardComponent implements OnInit {
               event.currentIndex,
               event.previousIndex,
             );
+            this.cdr.markForCheck();
           },
         });
     }
@@ -288,6 +310,39 @@ export class BoardComponent implements OnInit {
    */
   onBack(): void {
     this.back.emit();
+  }
+
+  /**
+   * Abre o dialogo de confirmação
+   * @param title - Título do dialogo
+   * @param message - Mensagem de confirmação
+   * @param action - Ação a ser executada se confirmado
+   */
+  openConfirmDialog(title: string, message: string, action: () => void): void {
+    this.confirmTitle = title;
+    this.confirmMessage = message;
+    this.confirmAction = action;
+    this.showConfirmDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Fecha o dialogo de confirmação
+   */
+  closeConfirmDialog(): void {
+    this.showConfirmDialog = false;
+    this.confirmAction = null;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Confirma a ação do dialogo
+   */
+  onConfirmAction(): void {
+    if (this.confirmAction) {
+      this.confirmAction();
+    }
+    this.closeConfirmDialog();
   }
 
   /**
