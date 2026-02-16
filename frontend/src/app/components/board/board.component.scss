@@ -18,15 +18,35 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
   border-radius: 8px;
   box-shadow: $shadow;
 
-  h2 {
+  button.btn-back {
+    background: transparent;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+
+    &:hover:not(:disabled) {
+      transform: scale(1.2);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  h1 {
     flex: 1;
     margin: 0;
     font-size: 2rem;
     color: $text-color;
   }
 
-  button {
+  button.btn-primary {
     white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 
@@ -134,7 +154,7 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
   padding-bottom: 1rem;
   border-bottom: 2px solid #f0f0f0;
 
-  h3 {
+  h2 {
     margin: 0;
     color: $text-color;
     font-size: 1.25rem;
@@ -149,6 +169,25 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
       font-size: 0.9rem;
       color: #95a5a6;
       white-space: nowrap;
+    }
+
+    button {
+      background: transparent;
+      border: none;
+      padding: 0.25rem;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+
+      &:hover:not(:disabled) {
+        transform: scale(1.2);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
     }
   }
 }
@@ -202,15 +241,35 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
   .card-header {
     display: flex;
     justify-content: space-between;
-    align-items: start;
+    align-items: center;
     margin-bottom: 0.5rem;
+    gap: 0.5rem;
 
-    h4 {
+    h3 {
       margin: 0;
       color: $text-color;
       font-size: 1rem;
       flex: 1;
       word-break: break-word;
+    }
+
+    button {
+      background: transparent;
+      border: none;
+      padding: 0.25rem;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+
+      &:hover:not(:disabled) {
+        transform: scale(1.2);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
     }
   }
 
@@ -248,7 +307,7 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
 .btn-add-card {
   width: 100%;
   padding: 0.75rem;
-  background: white;
+  background: transparent;
   border: 2px dashed $primary-color;
   border-radius: 4px;
   color: $primary-color;
@@ -306,6 +365,7 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
 /* Botões genéricos */
 .btn {
   padding: 0.75rem 1.5rem;
+  background: transparent;
   border: none;
   border-radius: 4px;
   font-size: 0.95rem;
@@ -357,20 +417,21 @@ $shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
     background: transparent;
     border: none;
     font-size: 1.2rem;
+    transition: transform 0.2s ease;
 
     &:hover:not(:disabled) {
-      background-color: #f0f0f0;
+      transform: scale(1.2);
     }
 
     &.btn-back {
       &:hover:not(:disabled) {
-        background-color: #e8f4f8;
+        transform: scale(1.2);
       }
     }
 
     &.btn-delete {
       &:hover:not(:disabled) {
-        background-color: #ffe6e6;
+        transform: scale(1.2);
       }
 
       &.btn-sm {

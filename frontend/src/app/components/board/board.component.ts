@@ -65,6 +65,9 @@ export class BoardComponent implements OnInit {
   confirmTitle = "";
   confirmAction: (() => void) | null = null;
 
+  // Flag para indicar se um drag está em andamento
+  isDragging = false;
+
   constructor(
     private apiService: ApiService,
     private fb: FormBuilder,
@@ -280,6 +283,24 @@ export class BoardComponent implements OnInit {
           },
         });
     }
+  }
+
+  /**
+   * Chamado quando um drag é iniciado
+   * Marca o estado como dragging
+   */
+  onDragStarted(): void {
+    this.isDragging = true;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Chamado quando um drag é finalizado
+   * Desmarca o estado de dragging
+   */
+  onDragEnded(): void {
+    this.isDragging = false;
+    this.cdr.markForCheck();
   }
 
   /**

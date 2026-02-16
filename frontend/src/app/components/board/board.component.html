@@ -1,36 +1,43 @@
 <!-- Cabeçalho do board -->
-<div class="board-header">
+<header class="board-header">
   <button
     (click)="onBack()"
     class="btn-icon btn-back"
+    aria-label="Voltar para lista de boards"
     title="Voltar para boards"
   >
-    ⬅️
+    <span aria-hidden="true">⬅️</span>
   </button>
-  <h2>{{ board.title }}</h2>
+  <h1>{{ board.title }}</h1>
   <button
     data-testid="btn-add-column"
     (click)="toggleColumnForm()"
+    [attr.aria-expanded]="showColumnForm"
+    [attr.aria-label]="showColumnForm ? 'Cancelar criação de coluna' : 'Adicionar nova coluna'"
     class="btn btn-primary btn-mobile-full"
     [disabled]="isLoading"
   >
-    {{ showColumnForm ? "❌ Cancelar" : "➕ Nova Coluna" }}
+    <span aria-hidden="true">{{ showColumnForm ? "❌" : "➕" }}</span>
+    {{ showColumnForm ? "Cancelar" : "Nova Coluna" }}
   </button>
-</div>
+</header>
 
 <!-- Descrição do board (se existir) -->
-<div *ngIf="board?.description" class="board-description">
+<section *ngIf="board?.description" class="board-description" aria-label="Descrição do board">
   <p>{{ board.description }}</p>
-</div>
+</section>
 
 <!-- Mensagem de erro -->
-<div *ngIf="errorMessage" class="error-message">❌ {{ errorMessage }}</div>
+<div *ngIf="errorMessage" class="error-message" role="alert" aria-live="polite" aria-atomic="true">
+  <span aria-hidden="true">❌</span>
+  <span>{{ errorMessage }}</span>
+</div>
 
 <!-- Formulário de nova coluna -->
-<div *ngIf="showColumnForm" class="form-container">
+<section *ngIf="showColumnForm" class="form-container" aria-label="Criar nova coluna">
   <form [formGroup]="columnForm" (ngSubmit)="createColumn()" class="form">
     <div class="form-group">
-      <label for="column-title">Título da Coluna *</label>
+      <label for="column-title">Título da Coluna <span aria-label="obrigatório">*</span></label>
       <input
         id="column-title"
         data-testid="input-column-title"
@@ -38,12 +45,15 @@
         formControlName="title"
         placeholder="Ex: To Do, In Progress, Done"
         class="input-field"
+        [attr.aria-describedby]="columnForm.get('title')?.invalid && columnForm.get('title')?.touched ? 'column-title-error' : null"
       />
       <span
         *ngIf="
           columnForm.get('title')?.invalid && columnForm.get('title')?.touched
         "
         class="error-text"
+        id="column-title-error"
+        role="alert"
       >
         Título é obrigatório (mínimo 3 caracteres)
       </span>
@@ -58,63 +68,72 @@
       Criar Coluna
     </button>
   </form>
-</div>
+</section>
 
 <!-- Colunas (com drag-drop) -->
-<div class="columns-container">
-  <div
+<main class="columns-container" aria-label="Colunas do board">
+  <section
     *ngFor="let column of board?.columns; trackBy: trackByColumnId"
     class="column-wrapper"
     [attr.data-testid]="'column-' + column.id"
+    [attr.aria-label]="'Coluna: ' + column.title + ' com ' + (column.cards.length || 0) + ' cartão(ns)'"
   >
     <!-- Cabeçalho da coluna -->
-    <div class="column-header">
-      <h3>{{ column.title }}</h3>
+    <header class="column-header">
+      <h2>{{ column.title }}</h2>
       <div class="column-actions">
-        <span class="card-count"
+        <span class="card-count" aria-live="polite"
           >{{ column.cards.length || 0 }} cartão(ns)</span
         >
         <button
           [attr.data-testid]="'btn-delete-column-' + column.id"
           (click)="deleteColumn(column.id)"
           class="btn-icon btn-delete"
+          [attr.aria-label]="'Deletar coluna ' + column.title"
           title="Deletar coluna"
           [disabled]="isLoading"
         >
-          🗑️
+          <span aria-hidden="true">🗑️</span>
         </button>
       </div>
-    </div>
+    </header>
 
     <!-- Área de drag-drop para cartões -->
     <div
       cdkDropList
       [id]="column.id"
       [cdkDropListData]="column.cards"
-      cdkDropListSortingDisabled
+      [cdkDropListConnectedTo]="getColumnIds()"
       class="cards-drop-zone"
+      role="region"
+      aria-label="Cartões da coluna"
       (cdkDropListDropped)="drop($event)"
     >
       <!-- Cartões -->
-      <div
+      <article
         *ngFor="let card of column.cards; trackBy: trackByCardId"
         cdkDrag
         class="card"
         [cdkDragData]="card"
         [attr.data-testid]="'card-' + card.id"
+        tabindex="0"
+        [attr.aria-label]="'Cartão: ' + card.title + (card.description ? ', ' + card.description : '')"
+        (cdkDragStarted)="onDragStarted()"
+        (cdkDragEnded)="onDragEnded()"
       >
-        <div class="card-header">
-          <h4>{{ card.title }}</h4>
+        <header class="card-header">
+          <h3>{{ card.title }}</h3>
           <button
             [attr.data-testid]="'btn-delete-card-' + card.id"
             (click)="deleteCard(column.id, card.id)"
             class="btn-icon btn-delete btn-sm"
+            [attr.aria-label]="'Deletar cartão: ' + card.title"
             title="Deletar cartão"
             [disabled]="isLoading"
           >
-            ✕
+            <span aria-hidden="true">✕</span>
           </button>
-        </div>
+        </header>
 
         <p *ngIf="card.description" class="card-description">
           {{ card.description }}
@@ -126,10 +145,10 @@
 
         <!-- Drag hint -->
         <div class="drag-hint" *cdkDragPlaceholder></div>
-      </div>
+      </article>
 
       <!-- Estado vazio -->
-      <div *ngIf="(column.cards?.length || 0) === 0" class="empty-column">
+      <div *ngIf="(column.cards?.length || 0) === 0" class="empty-column" aria-live="polite">
         <p>Arraste cartões aqui</p>
       </div>
     </div>
@@ -138,17 +157,21 @@
     <button
       [attr.data-testid]="'btn-add-card-' + column.id"
       (click)="toggleCardForm(column.id)"
+      [attr.aria-expanded]="selectedColumnId === column.id"
+      [attr.aria-label]="selectedColumnId === column.id ? 'Cancelar criação de cartão' : 'Adicionar novo cartão'"
+      [disabled]="isDragging || isLoading"
       class="btn-add-card"
       [class.active]="selectedColumnId === column.id"
     >
-      {{ selectedColumnId === column.id ? "❌ Cancelar" : "➕ Novo Cartão" }}
+      <span aria-hidden="true">{{ selectedColumnId === column.id ? "❌" : "➕" }}</span>
+      {{ selectedColumnId === column.id ? "Cancelar" : "Novo Cartão" }}
     </button>
 
     <!-- Formulário de novo cartão -->
-    <div *ngIf="selectedColumnId === column.id" class="card-form-container">
+    <section *ngIf="selectedColumnId === column.id" class="card-form-container" aria-label="Criar novo cartão">
       <form [formGroup]="cardForm" (ngSubmit)="createCard()" class="form">
         <div class="form-group">
-          <label for="card-title-{{ column.id }}">Título *</label>
+          <label for="card-title-{{ column.id }}">Título <span aria-label="obrigatório">*</span></label>
           <input
             [id]="'card-title-' + column.id"
             data-testid="input-card-title"
@@ -156,12 +179,15 @@
             formControlName="title"
             placeholder="Ex: Implementar feature..."
             class="input-field"
+            [attr.aria-describedby]="cardForm.get('title')?.invalid && cardForm.get('title')?.touched ? ('card-title-' + column.id + '-error') : null"
           />
           <span
             *ngIf="
               cardForm.get('title')?.invalid && cardForm.get('title')?.touched
             "
             class="error-text"
+            [id]="'card-title-' + column.id + '-error'"
+            role="alert"
           >
             Título é obrigatório
           </span>
@@ -187,20 +213,21 @@
           Criar Cartão
         </button>
       </form>
-    </div>
-  </div>
+    </section>
+  </section>
 
   <!-- Botão para adicionar nova coluna (responsivo) -->
-  <div *ngIf="!showColumnForm" class="add-column-button-mobile" data-testid="add-column-button-mobile">
+  <section *ngIf="!showColumnForm" class="add-column-button-mobile" data-testid="add-column-button-mobile">
     <button
       (click)="toggleColumnForm()"
       class="btn btn-primary btn-block"
       [disabled]="isLoading"
     >
-      ➕ Adicionar Coluna
+      <span aria-hidden="true">➕</span>
+      Adicionar Coluna
     </button>
-  </div>
-</div>
+  </section>
+</main>
 
 <!-- Dialog de Confirmação -->
 <app-confirm-dialog
