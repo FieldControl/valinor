@@ -6,14 +6,17 @@ import {
   OnInit,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { Board, Column, Card } from "../models/kanban.model";
-import { ApiService } from "../services/api.service";
+import { CommonModule } from "@angular/common";
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
+import { Board, Column, Card } from "../../models/kanban.model";
+import { ApiService } from "../../services/api.service";
 import {
   CdkDragDrop,
   moveItemInArray,
-  moveItemInList,
   transferArrayItem,
+  CdkDropList,
+  CdkDrag,
+  CdkDragPlaceholder,
 } from "@angular/cdk/drag-drop";
 
 /**
@@ -26,6 +29,8 @@ import {
   templateUrl: "./board.component.html",
   styleUrls: ["./board.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, CdkDropList, CdkDrag, CdkDragPlaceholder],
 })
 export class BoardComponent implements OnInit {
   // Board a ser exibido
@@ -212,7 +217,7 @@ export class BoardComponent implements OnInit {
 
       // Atualizar order no backend
       const columnId = event.container.id;
-      event.container.data.forEach((card, index) => {
+      event.container.data.forEach((card: Card, index: number) => {
         card.order = index;
         this.apiService
           .updateCard(columnId, card.id, { order: index })
@@ -291,5 +296,25 @@ export class BoardComponent implements OnInit {
    */
   getColumnIds(): string[] {
     return this.board.columns.map((c) => c.id);
+  }
+
+  /**
+   * TrackBy para otimizar *ngFor de colunas
+   * @param index - Índice do item
+   * @param column - Coluna
+   * @returns ID da coluna para rastreamento
+   */
+  trackByColumnId(index: number, column: Column): string {
+    return column.id;
+  }
+
+  /**
+   * TrackBy para otimizar *ngFor de cartões
+   * @param index - Índice do item
+   * @param card - Cartão
+   * @returns ID do cartão para rastreamento
+   */
+  trackByCardId(index: number, card: Card): string {
+    return card.id;
   }
 }
