@@ -97,9 +97,9 @@ describe('CardsService', () => {
 
       jest.spyOn(columnRepository, 'findOne').mockResolvedValue(null);
 
-      await expect(service.create('id-inexistente', createCardDto)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        ,
+      service.create('i).rejects.toThrow(NotFoundException);
     });
 
     it('deve lançar BadRequestException se o título for vazio', async () => {

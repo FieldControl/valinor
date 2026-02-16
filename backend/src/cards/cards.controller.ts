@@ -45,7 +45,11 @@ export class CardsController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async findByColumn(@Param('columnId') columnId: string): Promise<CardEntity[]> {
+  async findByColumn(
+    ,
+  
+    @Param('columnId') columnId: string,
+  ): Promise<CardEntity[]> {
     return this.cardsService.findByColumn(columnId);
   }
 

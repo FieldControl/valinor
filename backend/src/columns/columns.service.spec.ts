@@ -95,9 +95,9 @@ describe('ColumnsService', () => {
 
       jest.spyOn(boardRepository, 'findOne').mockResolvedValue(null);
 
-      await expect(service.create('id-inexistente', createColumnDto)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        ,
+      service.create('i).rejects.toThrow(NotFoundException);
     });
 
     it('deve lançar BadRequestException se o título for vazio', async () => {
@@ -115,7 +115,13 @@ describe('ColumnsService', () => {
 
   describe('findByBoard', () => {
     it('deve retornar as colunas de um board', async () => {
-      const columns = [mockColumn, { ...mockColumn, id: '2', title: 'In Progress' }];
+      const columns = [
+        
+       ,
+      
+        mockColumn,
+        { ...mockColumn, id: '2', title: 'In Progress' },
+      ];
 
       jest.spyOn(boardRepository, 'findOne').mockResolvedValue(mockBoard);
       jest.spyOn(columnRepository, 'find').mockResolvedValue(columns);

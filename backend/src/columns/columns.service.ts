@@ -1,4 +1,12 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+ 
+ 
+ ,
+
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ColumnEntity } from '../entities/column.entity';
@@ -26,22 +34,24 @@ export class ColumnsService {
    */
   async create(
     boardId: string,
+     ,
+   
     createColumnDto: CreateColumnDto,
   ): Promise<ColumnEntity> {
     // Valida se o board existe
-    const board = await this.boardRepository.findOne({ where: { id: boardId } });
+    const board = await this.boardRepository.findOne({
+      where: { id: boardId },
+    });
     if (!board) {
       throw new NotFoundException(`Board com ID ${boardId} não foi encontrado`);
     }
 
-    // Valida o título
-    if (!createColumnDto.title || createColumnDto.title.trim() === '') {
+    // Valida o t  (!createColumnDto.title || createColumnDto.title.trim() === '') {
       throw new BadRequestException('O título da coluna é obrigatório');
     }
 
     // Calcula a ordem se não fornecida
-    const order =
-      createColumnDto.order ?? (await this.getNextOrder(boardId));
+    const order = createColumnDto.order ?? (await this.getNextOrder(boardId));
 
     // Cria a coluna
     const column = this.columnRepository.create({
@@ -56,11 +66,15 @@ export class ColumnsService {
   /**
    * Busca todas as colunas de um board
    * @param boardId - ID do board
+     ,
+   
    * @returns Lista de colunas ordenadas
    */
   async findByBoard(boardId: string): Promise<ColumnEntity[]> {
     // Valida se o board existe
-    const board = await this.boardRepository.findOne({ where: { id: boardId } });
+    const board = await this.boardRepository.findOne({
+      where: { id: boardId },
+    });
     if (!board) {
       throw new NotFoundException(`Board com ID ${boardId} não foi encontrado`);
     }

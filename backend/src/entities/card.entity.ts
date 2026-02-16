@@ -34,7 +34,9 @@ export class CardEntity {
 
   // Relação muitos-para-um com Coluna
   // onDelete: CASCADE -> ao deletar a coluna, deleta também os cartões
-  @ManyToOne(() => ColumnEntity, (column) => column.cards, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ColumnEntity, (column) => column.cards, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'columnId' })
   column: ColumnEntity;
 

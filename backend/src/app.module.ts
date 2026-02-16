@@ -36,5 +36,3 @@ import { CardsModule } from './cards/cards.module';
   ],
 })
 export class AppModule {}
-
-

@@ -1,4 +1,12 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+ 
+ 
+ ,
+
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BoardEntity } from '../entities/board.entity';
@@ -25,11 +33,11 @@ export class BoardsService {
     // Valida se o título foi fornecido
     if (!createBoardDto.title || createBoardDto.title.trim() === '') {
       throw new BadRequestException('O título do board é obrigatório');
-    }
+}
 
     // Cria a instância do board
     const board = this.boardRepository.create(createBoardDto);
-    
+
     // Salva no banco de dados
     return this.boardRepository.save(board);
   }
@@ -69,11 +77,17 @@ export class BoardsService {
 
   /**
    * Atualiza um board existente
-   * @param id - ID do board
+   * @param id 
+    - ID do boa
+   rd,
+  
    * @param updateBoardDto - Dados a atualizar
    * @returns O board atualizado
    */
-  async update(id: string, updateBoardDto: UpdateBoardDto): Promise<BoardEntity> {
+  async update(
+    id: string,
+    updateBoardDto: UpdateBoardDto,
+  ): Promise<BoardEntity> {
     // Verifica se o board existe
     const board = await this.findOne(id);
 

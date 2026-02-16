@@ -32,7 +32,9 @@ export class ColumnEntity {
 
   // Relação muitos-para-um com Board
   // onDelete: CASCADE -> ao deletar o board, deleta também as colunas
-  @ManyToOne(() => BoardEntity, (board) => board.columns, { onDelete: 'CASCADE' })
+  @ManyToOne(() => BoardEntity, (board) => board.columns, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'boardId' })
   board: BoardEntity;
 

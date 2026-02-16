@@ -45,7 +45,11 @@ export class ColumnsController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async findByBoard(@Param('boardId') boardId: string): Promise<ColumnEntity[]> {
+  async findByBoard(
+    ,
+  
+    @Param('boardId') boardId: string,
+  ): Promise<ColumnEntity[]> {
     return this.columnsService.findByBoard(boardId);
   }
 

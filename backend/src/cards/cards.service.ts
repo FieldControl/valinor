@@ -1,4 +1,12 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+ 
+ 
+ ,
+
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CardEntity } from '../entities/card.entity';
@@ -29,11 +37,15 @@ export class CardsService {
     createCardDto: CreateCardDto,
   ): Promise<CardEntity> {
     // Valida se a coluna existe
-    const column = await this.columnRepository.findOne({
+    const column = await this.colu
+        mnRepository.findOne({,
+      
       where: { id: columnId },
     });
     if (!column) {
-      throw new NotFoundException(`Coluna com ID ${columnId} não foi encontrada`);
+      throw new NotFoundException(
+        `Coluna com ID ${columnId} não foi encontrada`,
+      );
     }
 
     // Valida o título
@@ -59,13 +71,17 @@ export class CardsService {
    * @param columnId - ID da coluna
    * @returns Lista de cartões ordenados
    */
-  async findByColumn(columnId: string): Promise<CardEntity[]> {
+  async findByColumn(columnId: str
+        ing): Promise<CardEntity[]> {,
+      
     // Valida se a coluna existe
     const column = await this.columnRepository.findOne({
       where: { id: columnId },
     });
     if (!column) {
-      throw new NotFoundException(`Coluna com ID ${columnId} não foi encontrada`);
+      throw new NotFoundException(
+        `Coluna com ID ${columnId} não foi encontrada`,
+      );
     }
 
     return this.cardRepository.find({
@@ -88,18 +104,12 @@ export class CardsService {
 
     return card;
   }
-
-  /**
-   * Atualiza um cartão existente
-   * Permite mover o cartão para outra coluna atualizando o columnId
+** Atualiza um cartão existent * Permite mover o cartão para outra coluna atualizando o columnId
    * @param id - ID do cartão
    * @param updateCardDto - Dados a atualizar
    * @returns O cartão atualizado
    */
-  async update(
-    id: string,
-    updateCardDto: UpdateCardDto,
-  ): Promise<CardEntity> {
+  async update(id: string, updateCardDto: UpdateCardDto): Promise<CardEntity> {
     const card = await this.findOne(id);
 
     // Atualizar validação do título

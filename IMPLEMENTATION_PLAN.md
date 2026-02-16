@@ -1,6 +1,7 @@
 # Plano de Implementação - Kanban Full-Stack
 
 ## Visão Geral
+
 Implementação de um Kanban completo utilizando **NestJS** para backend e **Angular** para frontend, com foco em código limpo, testes, e boas práticas de engenharia de software.
 
 ---
@@ -8,11 +9,13 @@ Implementação de um Kanban completo utilizando **NestJS** para backend e **Ang
 ## Fase 1: Backend (NestJS)
 
 ### 1.1 Configuração Inicial
+
 - [ ] Instalar dependências: `@nestjs/typeorm`, `typeorm`, `sqlite3`
 - [ ] Configurar banco de dados (SQLite em desenvolvimento)
 - [ ] Setup de migrations e seeds
 
 ### 1.2 Entidades e DTOs
+
 ```
 entities/
   ├── Board.ts
@@ -26,6 +29,7 @@ dto/
 ```
 
 ### 1.3 Módulos
+
 ```
 src/
   ├── boards/
@@ -46,7 +50,9 @@ src/
 ```
 
 ### 1.4 Endpoints da API
+
 **Boards:**
+
 - `POST /boards` - Criar board
 - `GET /boards` - Listar boards
 - `GET /boards/:id` - Obter board completo (com columns e cards)
@@ -54,16 +60,19 @@ src/
 - `DELETE /boards/:id` - Deletar board
 
 **Columns:**
+
 - `POST /boards/:boardId/columns` - Criar coluna
 - `PATCH /columns/:id` - Atualizar coluna
 - `DELETE /columns/:id` - Deletar coluna
 
 **Cards:**
+
 - `POST /columns/:columnId/cards` - Criar card
 - `PATCH /cards/:id` - Atualizar card (incluindo mover entre colunas)
 - `DELETE /cards/:id` - Deletar card
 
 ### 1.5 Testes Backend
+
 - Testes unitários para Services
 - Testes integrados para Controllers (e2e)
 - Coverage mínimo: 80%
@@ -73,6 +82,7 @@ src/
 ## Fase 2: Frontend (Angular)
 
 ### 2.1 Estrutura de Componentes
+
 ```
 src/app/
   ├── components/
@@ -93,6 +103,7 @@ src/app/
 ```
 
 ### 2.2 Funcionalidades Principais
+
 - Criar/editar/deletar boards
 - Criar/editar/deletar colunas
 - Criar/editar/deletar cards
@@ -100,6 +111,7 @@ src/app/
 - Validação de formulários
 
 ### 2.3 Testes Frontend
+
 - Testes unitários de componentes
 - Testes de serviços
 - Coverage mínimo: 80%
@@ -109,15 +121,18 @@ src/app/
 ## Fase 3: Diferenciais
 
 ### 3.1 Socket.io (Realtime)
+
 - Configurar servidor com `@nestjs/websockets`
 - Emitir eventos quando boards/columns/cards mudam
 - Sincronizar múltiplos clientes em tempo real
 
 ### 3.2 Testes E2E
+
 - Cypress ou Protractor
 - Fluxos completos de usuário
 
 ### 3.3 Deployment
+
 - Docker (opcional)
 - Heroku, Netlify ou AWS
 
@@ -126,6 +141,7 @@ src/app/
 ## Princípios de Engenharia de Software
 
 ✅ **SOLID Principles**
+
 - Single Responsibility: Módulos específicos para cada entidade
 - Open/Closed: Extensível para novos recursos
 - Liskov Substitution: Interfaces bem definidas
@@ -133,18 +149,21 @@ src/app/
 - Dependency Injection: NestJS + Angular DI
 
 ✅ **Clean Code**
+
 - Nomes descritivos
 - Funções pequenas e focadas
 - Documentação clara
 - Sem código duplicado
 
 ✅ **Design Patterns**
+
 - Repository Pattern (Services)
 - Singleton (Services)
--  Factory (Modal/Dialog)
+- Factory (Modal/Dialog)
 - Observer (RxJS Observables)
 
 ✅ **Testes**
+
 - TDD quando possível
 - Cobertura >= 80%
 - Testes significativos
@@ -152,6 +171,7 @@ src/app/
 ---
 
 ## Status
+
 - [ ] Backend implementado
 - [ ] Frontend implementado
 - [ ] Testes completos
@@ -163,6 +183,7 @@ src/app/
 ---
 
 ## Notas
+
 - Usar TypeScript com strict mode
 - Prettier + ESLint configurados
 - Variáveis de ambiente para configurações sensíveis

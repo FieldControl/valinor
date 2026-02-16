@@ -6,7 +6,7 @@ import { CardEntity } from '../entities/card.entity';
 
 /**
  * Módulo de configuração do banco de dados
- * Configura a conexão TypeORM com SQLite para desenvolvimento
+ * Configura a conexão TypeORM com SQLite em memória para desenvolvimento
  * Importa todas as entidades do projeto
  */
 @Module({
@@ -14,8 +14,9 @@ import { CardEntity } from '../entities/card.entity';
     TypeOrmModule.forRoot({
       // Tipo de banco de dados
       type: 'sqlite',
-      // Localização do arquivo do banco (em desenvolvimento)
-      database: 'database.sqlite',
+      // Usa banco em memória (ideal para desenvolvimento e testes)
+      // Em produção, usar: database: process.env.DATABASE_PATH || 'database.sqlite'
+      database: ':memory:',
       // Sincroniza automaticamente as entidades com o banco (apenas desenvolvimento)
       synchronize: true,
       // Exibe as queries SQL no console (útil para debug)
