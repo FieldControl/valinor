@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "moduleResolution": "bundler",
+    "module": "ES2022",
+    "skipLibCheck": true,
+    "strict": true,
+    "types": ["cypress", "node"]
+  },
+  "include": ["**/*.cy.ts", "**/*.cy.tsx", "support/**/*.ts"]
+}

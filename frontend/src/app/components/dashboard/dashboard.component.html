@@ -1,0 +1,100 @@
+<div class="dashboard">
+  <!-- Header -->
+  <header class="dashboard__header">
+    <h1>Kanban Dashboard</h1>
+    <button
+      class="btn btn--primary"
+      (click)="toggleCreateForm()"
+      [disabled]="(loading$ | async) ?? false"
+    >
+      {{ showCreateForm ? 'Cancelar' : '+ Novo Board' }}
+    </button>
+  </header>
+
+  <!-- Create Form -->
+  <div *ngIf="showCreateForm" class="dashboard__create-form">
+    <form [formGroup]="boardForm" (ngSubmit)="createBoard()">
+      <div class="form-group">
+        <label for="title">Título do Board</label>
+        <input
+          id="title"
+          formControlName="title"
+          type="text"
+          placeholder="Ex: Projeto A"
+          [disabled]="(loading$ | async) ?? false"
+        />
+        <span class="error" *ngIf="boardForm.get('title')?.invalid && boardForm.get('title')?.touched">
+          Título obrigatório (mínimo 3 caracteres)
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descrição (opcional)</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          placeholder="Descrição do board"
+          [disabled]="(loading$ | async) ?? false"
+        ></textarea>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn--primary"
+        [disabled]="boardForm.invalid || (loading$ | async)"
+      >
+        {{ (loading$ | async) ? 'Criando...' : 'Criar Board' }}
+      </button>
+    </form>
+  </div>
+
+  <!-- Error Alert -->
+  <div class="alert alert--error" *ngIf="(error$ | async) as error">
+    {{ error }}
+    <button class="alert__close" (click)="clearError()">✕</button>
+  </div>
+
+  <!-- Boards List -->
+  <div class="dashboard__boards">
+    <div *ngIf="(loading$ | async) && !(boards$ | async)?.length" class="loading">
+      Carregando boards...
+    </div>
+
+    <div *ngIf="(boards$ | async) as boards" class="boards-grid">
+      <div *ngIf="!boards.length && !showCreateForm" class="empty-state">
+        <p>Nenhum board criado ainda</p>
+        <button class="btn btn--primary" (click)="toggleCreateForm()">
+          Criar primeiro board
+        </button>
+      </div>
+
+      <div
+        *ngFor="let board of boards; trackBy: trackByBoardId"
+        class="board-card"
+        (click)="selectBoard(board)"
+        [class.board-card--selected]="(selectedBoard$ | async)?.id === board.id"
+      >
+        <div class="board-card__header">
+          <h2>{{ board.title }}</h2>
+          <button
+            class="btn btn--small btn--danger"
+            (click)="deleteBoard(board.id, $event)"
+            title="Deletar"
+          >
+            ✕
+          </button>
+        </div>
+        <p class="board-card__description">{{ board.description || 'Sem descrição' }}</p>
+        <div class="board-card__meta">
+          <span>{{ board.columns.length }} coluna(s)</span>
+          <span>{{ getTotalCards(board) }} card(s)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Board Details -->
+  <div *ngIf="(selectedBoard$ | async) as board" class="dashboard__board-detail">
+    <app-board [board]="board" (back)="deselectBoard()"></app-board>
+  </div>
+</div>

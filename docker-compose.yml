@@ -1,0 +1,95 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: valinor-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-valinor}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password123}
+      POSTGRES_DB: ${DB_NAME:-valinor_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-valinor}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - valinor-network
+
+  # NestJS Backend
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: valinor-backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-valinor}
+      DB_PASSWORD: ${DB_PASSWORD:-password123}
+      DB_NAME: ${DB_NAME:-valinor_db}
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - valinor-network
+    restart: unless-stopped
+
+  # Angular Frontend (Development)
+  frontend:
+    image: node:18-alpine
+    container_name: valinor-frontend
+    working_dir: /app
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      NG_CLI_ANALYTICS: false
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm ci && npm start"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - valinor-network
+    stdin_open: true
+    tty: true
+
+  # Nginx (Production-like)
+  nginx:
+    image: nginx:alpine
+    container_name: valinor-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - valinor-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  valinor-network:
+    driver: bridge

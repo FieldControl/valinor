@@ -1,0 +1,83 @@
+<div class="board">
+  <!-- Header -->
+  <header class="board__header">
+    <button
+      (click)="onBack()"
+      class="btn-icon btn-back"
+      aria-label="Voltar para lista de boards"
+      title="Voltar para boards"
+    >
+      <span aria-hidden="true">⬅️</span>
+    </button>
+    <h1>{{ (board$ | async)?.title }}</h1>
+    <button
+      data-testid="btn-add-column"
+      (click)="toggleCreateColumn()"
+      [attr.aria-expanded]="showCreateColumn"
+      [attr.aria-label]="showCreateColumn ? 'Cancelar criação de coluna' : 'Adicionar nova coluna'"
+      class="btn btn-primary btn-mobile-full"
+    >
+      <span aria-hidden="true">{{ showCreateColumn ? "❌" : "➕" }}</span>
+      {{ showCreateColumn ? "Cancelar" : "Nova Coluna" }}
+    </button>
+  </header>
+
+  <!-- Descrição do board (se existir) -->
+  <section *ngIf="(board$ | async)?.description" class="board-description" aria-label="Descrição do board">
+    <p>{{ (board$ | async)?.description }}</p>
+  </section>
+
+  <!-- Formulário de nova coluna -->
+  <section *ngIf="showCreateColumn" class="form-container" aria-label="Criar nova coluna">
+    <form [formGroup]="columnForm" (ngSubmit)="createColumn()" class="form">
+      <div class="form-group">
+        <label for="column-title">Título da Coluna <span aria-label="obrigatório">*</span></label>
+        <input
+          id="column-title"
+          data-testid="input-column-title"
+          type="text"
+          formControlName="title"
+          placeholder="Ex: To Do, In Progress, Done"
+          class="input-field"
+          [attr.aria-describedby]="columnForm.get('title')?.invalid && columnForm.get('title')?.touched ? 'column-title-error' : null"
+        />
+        <span
+          *ngIf="
+            columnForm.get('title')?.invalid && columnForm.get('title')?.touched
+          "
+          class="error-text"
+          id="column-title-error"
+          role="alert"
+        >
+          Título é obrigatório (mínimo 3 caracteres)
+        </span>
+      </div>
+
+      <button
+        data-testid="btn-save-column"
+        type="submit"
+        class="btn btn-success"
+        [disabled]="columnForm.invalid"
+      >
+        Criar Coluna
+      </button>
+    </form>
+  </section>
+
+  <!-- Colunas -->
+  <main class="columns-container" aria-label="Colunas do board">
+    <app-column
+      *ngFor="let column of (board$ | async)?.columns; trackBy: trackByColumnId"
+      [column]="column"
+      [columnIds]="(columnIds$ | async) || []"
+    ></app-column>
+
+    <!-- Estado vazio -->
+    <div *ngIf="!(board$ | async)?.columns || (board$ | async)?.columns?.length === 0" class="empty-state">
+      <p>Nenhuma coluna criada ainda</p>
+      <button class="btn btn-primary" (click)="toggleCreateColumn()">
+        <span aria-hidden="true">➕</span>
+        Criar primeira coluna
+      </button>
+    </div>
+  </main>

@@ -1,0 +1,51 @@
+{
+  "name": "valinor",
+  "version": "1.0.0",
+  "description": "Kanban Full-Stack com NestJS e Angular - Gerenciador visual e intuitivo de projetos",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev": "concurrently npm:dev:*",
+    "dev:backend": "npm run start:dev --workspace=backend",
+    "dev:frontend": "npm start --workspace=frontend",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "build:backend": "npm run build --workspace=backend",
+    "build:frontend": "npm run build --workspace=frontend",
+    "test": "npm run test --workspace=backend",
+    "test:backend": "npm run test --workspace=backend",
+    "test:frontend": "npm run test --workspace=frontend",
+    "test:e2e": "npm run e2e --workspace=frontend",
+    "lint": "npm run lint --workspace=backend && npm run lint --workspace=frontend",
+    "format": "npm run format --workspace=backend && npm run format --workspace=frontend",
+    "db:seed": "npm run db:seed --workspace=backend",
+    "db:reset": "npm run db:reset --workspace=backend",
+    "clean": "bash ./clean.sh",
+    "clean:all": "bash ./clean.sh"
+  },
+  "keywords": [
+    "kanban",
+    "project-management",
+    "nestjs",
+    "angular",
+    "typescript"
+  ],
+  "author": "João Pedro Salles",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jasmine": "^5.1.6",
+    "@types/node": "^20.10.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.0",
+    "rxjs": "^7.8.2",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.9.0"
+  }
+}

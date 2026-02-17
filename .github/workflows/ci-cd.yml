@@ -1,0 +1,248 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  # Job 1: Tests Backend
+  test-backend:
+    runs-on: ubuntu-latest
+    name: Test Backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: valinor
+          POSTGRES_PASSWORD: password123
+          POSTGRES_DB: valinor_db
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        run: npm ci -w backend
+
+      - name: Lint backend
+        run: npm run lint -w backend --if-present
+
+      - name: Build backend
+        run: npm run build -w backend
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: valinor
+          DB_PASSWORD: password123
+          DB_NAME: valinor_db
+
+      - name: Test backend
+        run: npm run test -w backend
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: valinor
+          DB_PASSWORD: password123
+          DB_NAME: valinor_db
+
+      - name: Test coverage backend
+        run: npm run test:cov -w backend
+        continue-on-error: true
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./backend/coverage/cobertura-coverage.xml
+          flags: backend
+          continue-on-error: true
+
+  # Job 2: Tests Frontend
+  test-frontend:
+    runs-on: ubuntu-latest
+    name: Test Frontend
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        run: npm ci -w frontend
+
+      - name: Lint frontend
+        run: npm run lint -w frontend --if-present
+
+      - name: Build frontend
+        run: npm run build -w frontend --if-present
+
+      - name: Test frontend
+        run: npm run test -w frontend --if-present --watch=false
+
+      - name: E2E tests
+        run: npm run e2e -w frontend --if-present
+        continue-on-error: true
+
+  # Job 3: Build Docker Images
+  build-docker:
+    needs: [test-backend, test-frontend]
+    runs-on: ubuntu-latest
+    name: Build Docker Images
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build backend image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./backend/Dockerfile
+          push: false
+          tags: valinor-backend:latest
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./frontend/Dockerfile
+          push: false
+          tags: valinor-frontend:latest
+
+  # Job 4: Security Scan
+  security-scan:
+    runs-on: ubuntu-latest
+    name: Security Scan
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: npm audit
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
+
+      - name: Dependency check
+        run: npm outdated
+        continue-on-error: true
+
+  # Job 5: Deploy to AWS (apenas em push para main/master)
+  deploy:
+    needs: [test-backend, test-frontend, build-docker, security-scan]
+    runs-on: ubuntu-latest
+    name: Deploy to AWS
+    if: |
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Build, tag, and push backend image to Amazon ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: valinor-backend
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -f backend/Dockerfile -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+      - name: Build, tag, and push frontend image to Amazon ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: valinor-frontend
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -f frontend/Dockerfile -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+      - name: Deploy with Elastic Beanstalk
+        run: |
+          pip install awsebcli --upgrade
+          eb deploy valinor-prod --staged
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+        continue-on-error: true
+
+      - name: Create deployment status
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.deployments.createStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: context.payload.deployment.id,
+              state: 'success',
+              environment_url: 'https://valinor-prod.elasticbeanstalk.com'
+            })
+        continue-on-error: true
+
+  # Job 6: Notify
+  notify:
+    needs: [test-backend, test-frontend, build-docker, security-scan]
+    runs-on: ubuntu-latest
+    name: Notify Results
+    if: always()
+
+    steps:
+      - name: Check test results
+        run: |
+          echo "Backend Tests: ${{ needs.test-backend.result }}"
+          echo "Frontend Tests: ${{ needs.test-frontend.result }}"
+          echo "Docker Build: ${{ needs.build-docker.result }}"
+          echo "Security Scan: ${{ needs.security-scan.result }}"
+
+      - name: Slack Notification
+        uses: 8398a7/action-slack@v3
+        if: always()
+        with:
+          status: ${{ job.status }}
+          text: |
+            Backend: ${{ needs.test-backend.result }}
+            Frontend: ${{ needs.test-frontend.result }}
+            Docker: ${{ needs.build-docker.result }}
+            Security: ${{ needs.security-scan.result }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        continue-on-error: true

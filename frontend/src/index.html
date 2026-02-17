@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- Meta tags essenciais -->
+    <meta charset="utf-8" />
+    <title>Kanban Board - Gerenciador de Projetos</title>
+    <base href="/" />
+
+    <!-- Meta tags para responsividade -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Meta tags de SEO -->
+    <meta
+      name="description"
+      content="Kanban Board - Um gerenciador visual e intuitivo de projetos desenvolvido com Angular e NestJS"
+    />
+    <meta name="theme-color" content="#4169E1" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.ico" />
+
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://localhost:* ws://localhost:*; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;" />
+
+    <!-- Estilos globais -->
+    <style>
+      /* Reset de estilos do navegador */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+      }
+
+      /* Loading state */
+      app-root {
+        display: block;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Elemento raiz da aplicação -->
+    <app-root></app-root>
+
+    <!-- Loader inicial (opcional, será removido quando a app carregar) -->
+    <noscript>
+      <p>
+        Por favor, habilite JavaScript para usar esta aplicação. / Please enable
+        JavaScript to use this application.
+      </p>
+    </noscript>
+  </body>
+</html>

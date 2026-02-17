@@ -1,0 +1,57 @@
+<div class="card" cdkDrag [cdkDragData]="card">
+  <!-- View Mode -->
+  <div *ngIf="!isEditing" class="card__view">
+    <div class="card__header">
+      <h4 class="card__title">{{ card.title }}</h4>
+      <div class="card__actions">
+        <button
+          class="card__btn card__btn--edit"
+          (click)="toggleEdit()"
+          title="Editar"
+        >
+          ✎
+        </button>
+        <button
+          class="card__btn card__btn--delete"
+          (click)="deleteCard()"
+          title="Deletar"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <p class="card__description" *ngIf="card.description">
+      {{ card.description }}
+    </p>
+
+    <div class="card__footer">
+      <span class="card__date">{{ formattedDate }}</span>
+    </div>
+  </div>
+
+  <!-- Edit Mode -->
+  <form *ngIf="isEditing" [formGroup]="editForm" (ngSubmit)="updateCard()" class="card__edit">
+    <input
+      formControlName="title"
+      type="text"
+      class="card__input"
+      placeholder="Título"
+    />
+    <textarea
+      formControlName="description"
+      class="card__textarea"
+      placeholder="Descrição"
+    ></textarea>
+    <div class="card__form-actions">
+      <button type="submit" class="card__btn card__btn--save">✓</button>
+      <button
+        type="button"
+        class="card__btn card__btn--cancel"
+        (click)="toggleEdit()"
+      >
+        ✕
+      </button>
+    </div>
+  </form>
+</div>

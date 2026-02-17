@@ -1,0 +1,276 @@
+/* Cores e variáveis */
+$primary-color: #4169E1;
+$secondary-color: #2ecc71;
+$danger-color: #e74c3c;
+$text-color: #2c3e50;
+$border-color: #bdc3c7;
+$shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
+$light-bg: #f5f6f8;
+
+/* Container do board */
+.board {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Cabeçalho do board */
+.board__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: $shadow;
+  flex-wrap: wrap;
+
+  h1 {
+    flex: 1;
+    margin: 0;
+    font-size: 2rem;
+    color: $text-color;
+    min-width: 200px;
+  }
+}
+
+/* Descrição do board */
+.board-description {
+  background: #f9f9f9;
+  border-left: 4px solid $primary-color;
+  padding: 1rem;
+  border-radius: 4px;
+  color: #666;
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+}
+
+/* Container de formulário */
+.form-container {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: $shadow;
+}
+
+/* Estilos do formulário */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 600px;
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: $text-color;
+      font-size: 0.95rem;
+
+      span {
+        color: $danger-color;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid $border-color;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.3s, box-shadow 0.3s;
+
+      &:focus {
+        outline: none;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+      }
+    }
+
+    textarea.input-field {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .error-text {
+      display: block;
+      color: $danger-color;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+  }
+}
+
+/* Container de colunas */
+.columns-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+  min-height: 400px;
+}
+
+/* Estado vazio */
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  background: $light-bg;
+  border-radius: 8px;
+  color: #95a5a6;
+  gap: 1rem;
+
+  p {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  button {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Botões genéricos */
+.btn {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: $shadow;
+  }
+
+  &.btn-primary,
+  &.btn-success {
+    background-color: $primary-color;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #2E5090;
+    }
+  }
+
+  &.btn-success {
+    background-color: $secondary-color;
+
+    &:hover:not(:disabled) {
+      background-color: #27ae60;
+    }
+  }
+
+  &.btn-danger {
+    background-color: $danger-color;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #c0392b;
+    }
+  }
+
+  &.btn-icon {
+    padding: 0.5rem;
+    background: transparent;
+    font-size: 1.2rem;
+
+    &:hover:not(:disabled) {
+      transform: scale(1.15);
+    }
+  }
+
+  &.btn-mobile-full {
+    @media (max-width: 768px) {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+/* Ícone de botão */
+.btn-back {
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    transform: scale(1.2);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .board {
+    padding: 1rem;
+  }
+
+  .board__header {
+    flex-direction: column;
+    align-items: stretch;
+
+    h1 {
+      font-size: 1.5rem;
+      order: 1;
+      min-width: auto;
+    }
+
+    button {
+      order: 2;
+    }
+  }
+
+  .columns-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .form {
+    max-width: 100%;
+  }
+}
+
+/* Responsividade tablet */
+@media (max-width: 1024px) {
+  .columns-container {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+

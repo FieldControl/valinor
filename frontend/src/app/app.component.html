@@ -1,0 +1,53 @@
+<app-dashboard></app-dashboard>
+        (click)="selectBoard(board.id)"
+        (keydown.enter)="selectBoard(board.id)"
+        (keydown.space)="selectBoard(board.id)"
+        [attr.aria-label]="'Abrir board: ' + board.title + ' com ' + (board.columns.length || 0) + ' coluna(s)'"
+      >
+        <header class="card-header">
+          <h3>{{ board.title }}</h3>
+          <button
+            [attr.data-testid]="'btn-delete-board-' + board.id"
+            (click)="deleteBoard(board.id); $event.stopPropagation()"
+            class="btn-icon btn-delete"
+            [attr.aria-label]="'Deletar board: ' + board.title"
+            title="Deletar board"
+          >
+            <span aria-hidden="true">🗑️</span>
+          </button>
+        </header>
+        <p *ngIf="board.description" class="card-description">
+          {{ board.description }}
+        </p>
+        <footer class="card-footer">
+          <span class="column-count">
+            <span aria-hidden="true">📊</span>
+            {{ board.columns.length || 0 }} coluna(s)
+          </span>
+          <span class="date">{{ board.createdAt | date: "short" }}</span>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <!-- Se um board foi selecionado, mostra o componente do Board -->
+  <section *ngIf="selectedBoard" class="board-view-container" aria-label="Visualização do board">
+    <app-board [board]="selectedBoard!" (back)="closeBoard()"></app-board>
+  </section>
+</main>
+
+<!-- Dialog de Confirmação -->
+<app-confirm-dialog
+  [isOpen]="showConfirmDialog"
+  [title]="confirmTitle"
+  [message]="confirmMessage"
+  [confirmText]="'Deletar'"
+  [cancelText]="'Cancelar'"
+  (confirm)="onConfirmAction()"
+  (cancel)="closeConfirmDialog()"
+></app-confirm-dialog>
+
+<!-- Rodapé -->
+<footer class="app-footer">
+  <p>© 2026 - Kanban Board | Desenvolvido com <span aria-hidden="true">❤️</span> usando Angular e NestJS</p>
+</footer>

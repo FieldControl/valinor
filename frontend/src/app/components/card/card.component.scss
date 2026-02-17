@@ -1,0 +1,155 @@
+.card {
+  background: white;
+  border-radius: 4px;
+  padding: 1rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+
+  &__view {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 0.5rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    word-break: break-word;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.25rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card:hover &__actions {
+    opacity: 1;
+  }
+
+  &__btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+
+    &--edit {
+      color: #4169E1;
+
+      &:hover {
+        background: #ebf5fb;
+      }
+    }
+
+    &--delete {
+      color: #e74c3c;
+
+      &:hover {
+        background: #fadbd8;
+      }
+    }
+
+    &--save {
+      background: #27ae60;
+      color: white;
+      padding: 0.4rem 0.6rem;
+
+      &:hover {
+        background: #229954;
+      }
+    }
+
+    &--cancel {
+      background: #95a5a6;
+      color: white;
+      padding: 0.4rem 0.6rem;
+
+      &:hover {
+        background: #7f8c8d;
+      }
+    }
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #555;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  &__date {
+    font-size: 0.8rem;
+    color: #bdc3c7;
+  }
+
+  &__edit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__input,
+  &__textarea {
+    padding: 0.5rem;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+
+    &:focus {
+      outline: none;
+      border-color: #4169E1;
+      box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+    }
+  }
+
+  &__textarea {
+    min-height: 60px;
+    resize: vertical;
+  }
+
+  &__form-actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+}
+
+.cdk-drop-list-dragging .card:last-child {
+  display: none;
+}

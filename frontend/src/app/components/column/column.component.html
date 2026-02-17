@@ -1,0 +1,90 @@
+<div class="column">
+  <!-- Column Header -->
+  <div class="column__header">
+    <div *ngIf="!editingColumn" class="column__title">
+      <h3>{{ column.title }}</h3>
+      <span class="column__count">{{ column.cards.length }}</span>
+    </div>
+
+    <div *ngIf="editingColumn" class="column__edit">
+      <form [formGroup]="editForm" (ngSubmit)="updateColumn()">
+        <input
+          formControlName="title"
+          type="text"
+          class="column__input"
+          placeholder="Título da coluna"
+        />
+        <button type="submit" class="btn btn--small btn--primary">✓</button>
+        <button type="button" class="btn btn--small btn--secondary" (click)="toggleEditColumn()">
+          ✕
+        </button>
+      </form>
+    </div>
+
+    <div class="column__actions">
+      <button
+        *ngIf="!editingColumn"
+        class="btn btn--small btn--secondary"
+        (click)="toggleEditColumn()"
+        title="Editar coluna"
+      >
+        ✎
+      </button>
+      <button
+        class="btn btn--small btn--danger"
+        (click)="deleteColumn()"
+        title="Deletar coluna"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Cards Container -->
+  <div 
+    class="column__cards" 
+    cdkDropList 
+    [id]="column.id" 
+    [cdkDropListData]="column.cards"
+    [cdkDropListConnectedTo]="columnIds"
+    (cdkDropListDropped)="onDrop($event)"
+  >
+    <div *ngIf="!column.cards.length && !showCreateCard" class="column__empty">
+      Nenhum card nesta coluna
+    </div>
+
+    <app-card *ngFor="let card of column.cards" [card]="card" [columnId]="column.id">
+    </app-card>
+  </div>
+
+  <!-- Create Card Form -->
+  <div class="column__footer">
+    <button
+      *ngIf="!showCreateCard"
+      class="btn btn--small btn--secondary"
+      (click)="toggleCreateCard()"
+    >
+      + Novo Card
+    </button>
+
+    <form *ngIf="showCreateCard" [formGroup]="cardForm" (ngSubmit)="createCard()" class="column__form">
+      <input
+        formControlName="title"
+        type="text"
+        placeholder="Título do card"
+        class="column__input"
+      />
+      <textarea
+        formControlName="description"
+        placeholder="Descrição (opcional)"
+        class="column__textarea"
+      ></textarea>
+      <div class="column__form-actions">
+        <button type="submit" class="btn btn--small btn--primary">Criar</button>
+        <button type="button" class="btn btn--small btn--secondary" (click)="toggleCreateCard()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
