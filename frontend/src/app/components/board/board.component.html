@@ -1,5 +1,50 @@
-<!-- Cabeçalho do board -->
-<header class="board-header">
+<div class="board">
+  <!-- Header -->
+  <header class="board__header">
+    <h1>{{ board.title }}</h1>
+    <button class="btn btn--primary" (click)="toggleCreateColumn()">
+      {{ showCreateColumn ? 'Cancelar' : '+ Nova Coluna' }}
+    </button>
+  </header>
+
+  <!-- Description -->
+  <div *ngIf="board.description" class="board__description">
+    {{ board.description }}
+  </div>
+
+  <!-- Create Column Form -->
+  <div *ngIf="showCreateColumn" class="board__create-form">
+    <form [formGroup]="columnForm" (ngSubmit)="createColumn()">
+      <input
+        formControlName="title"
+        type="text"
+        placeholder="Nome da coluna (ex: Todo, In Progress, Done)"
+        class="board__input"
+      />
+      <button type="submit" class="btn btn--primary" [disabled]="columnForm.invalid">
+        Criar Coluna
+      </button>
+    </form>
+  </div>
+
+  <!-- Columns Container -->
+  <div class="board__columns" *ngIf="board.columns && board.columns.length">
+    <app-column
+      *ngFor="let column of board.columns; trackBy: trackByColumnId"
+      [column]="column"
+    ></app-column>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!board.columns || !board.columns.length" class="board__empty">
+    <p>Nenhuma coluna criada ainda</p>
+    <button class="btn btn--primary" (click)="toggleCreateColumn()">
+      + Criar Coluna
+    </button>
+  </div>
+</div>
+
+
   <button
     (click)="onBack()"
     class="btn-icon btn-back"
