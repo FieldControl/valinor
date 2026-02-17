@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      DB_TYPE: sqlite
+      DB_DATABASE: ./valinor.db
+      JWT_SECRET: dev-secret-key
+      CORS_ORIGIN: http://localhost:4200
+    volumes:
+      - ./backend/src:/app/src
+    depends_on:
+      - frontend
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    environment:
+      NG_CLI_ANALYTICS: false
+    volumes:
+      - ./frontend/src:/app/src
+
