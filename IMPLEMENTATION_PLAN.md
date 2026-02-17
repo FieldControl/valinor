@@ -184,8 +184,44 @@ src/app/
 
 ## Notas
 
+- Monorepo, verificar sempre se esta instalando os pacotes na parte certa.
 - Usar TypeScript com strict mode
 - Prettier + ESLint configurados
 - Variáveis de ambiente para configurações sensíveis
 - Validação de dados em ambos os lados
 - Tratamento de erros apropriado
+
+---
+
+## ⚠️ IMPORTANTE: Versões de Dependências (Críticas)
+
+**NÃO FAZER UPGRADE DESTAS VERSÕES SEM ANÁLISE PROFUNDA:**
+
+### Angular - LOCKED em 18.2.x (LTS)
+- **Versão Atual:** 18.2.x (Long Term Support até 2026)
+- **Por que não atualizar:** Angular 21+ é experimental e causa conflitos críticos com:
+  - `@cypress/webpack-dev-server`
+  - `karma` e ferramentas de teste
+  - TypeScript (versões muito recentes geram incompatibilidades)
+  - O monorepo foi resolvido com essa versão estável
+
+### TypeScript - LOCKED em 5.4.5
+- **Versão Atual:** 5.4.5 (estável e compatível)
+- **Por que não atualizar:** Versions 5.5+ podem causar problemas RxJS e tipos no Angular
+- **Symlink resolvido:** Frontend usa `rxjs@7.8.2` como dependência explícita
+
+### Cypress - LOCKED em 15.0.0
+- **Versão Atual:** 15.0.0+ (compatível com `@cypress/webpack-dev-server@5.6.0`)
+- **Evitar:** Versões abaixo de 15.0.0 causam conflito de peer dependency
+
+### RxJS - Resolução de Conflito
+- **Frontend:** Deve incluir `rxjs@7.8.2` em `dependencies` (não só em workspace root)
+- **Motivo:** Angular 18 precisa de RxJS resolvido em seu próprio node_modules
+
+### Checklist antes de atualizar qualquer versão:
+- [ ] Testar `npm ls` sem erros
+- [ ] Compilar backend: `npm run build:backend`
+- [ ] Compilar frontend: `npm run build:frontend`
+- [ ] Rodar testes: `npm run test`
+- [ ] Verificar conflitos de peer dependencies
+- **NUNCA fazer npm audit fix --force sem validação prévia**
