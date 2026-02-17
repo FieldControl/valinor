@@ -59,16 +59,19 @@ export class BoardService {
    * Seleciona um board por ID e carrega dados completos
    */
   selectBoard(boardId: string): void {
+    console.log('[BoardService] selectBoard chamado com ID:', boardId);
     this.loadingSubject.next(true);
     this.apiService
       .getBoard(boardId)
       .pipe(
         tap((board) => {
+          console.log('[BoardService] Board carregado:', board);
           this.selectedBoardSubject.next(board);
           this.errorSubject.next(null);
           this.loadingSubject.next(false);
         }),
         catchError((error) => {
+          console.error('[BoardService] Erro ao carregar board:', error);
           this.errorSubject.next('Erro ao carregar board');
           this.loadingSubject.next(false);
           throw error;
@@ -78,16 +81,23 @@ export class BoardService {
   }
 
   /**
+   * Desseleciona o board atual
+   */
+  deselectBoard(): void {
+    this.selectedBoardSubject.next(null);
+  }
+
+  /**
    * Cria um novo board
    */
   createBoard(title: string, description?: string): Observable<Board> {
     this.loadingSubject.next(true);
     return this.apiService.createBoard(title, description).pipe(
       tap((board) => {
-        const boards = this.boardsSubject.value;
-        this.boardsSubject.next([...boards, board]);
+        // Recarrega todos os boards para garantir sync
+        this.loadBoards();
         this.errorSubject.next(null);
-        this.loadingSubject.next(false);
+        // Não desativa loading aqui porque loadBoards também vai fazer isso
       }),
       catchError((error) => {
         this.errorSubject.next('Erro ao criar board');
@@ -158,17 +168,24 @@ export class BoardService {
    */
   createColumn(title: string, order?: number): Observable<Column> {
     const board = this.selectedBoardSubject.value;
+    console.log('[BoardService] createColumn chamado com title:', title);
+    console.log('[BoardService] Board selecionado:', board);
+    
     if (!board) {
+      console.error('[BoardService] Nenhum board selecionado!');
       throw new Error('Nenhum board selecionado');
     }
 
+    console.log('[BoardService] Criando coluna no board ID:', board.id);
     return this.apiService.createColumn(board.id, title, order).pipe(
       tap((column) => {
+        console.log('[BoardService] Coluna criada com sucesso:', column);
         board.columns.push(column);
         this.selectedBoardSubject.next({ ...board });
         this.errorSubject.next(null);
       }),
       catchError((error) => {
+        console.error('[BoardService] Erro ao criar coluna:', error);
         this.errorSubject.next('Erro ao criar coluna');
         throw error;
       }),
@@ -305,6 +322,50 @@ export class BoardService {
       }),
       catchError((error) => {
         this.errorSubject.next('Erro ao deletar card');
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Move um card para outra coluna
+   */
+  moveCard(
+    cardId: string,
+    fromColumnId: string,
+    toColumnId: string,
+    newOrder?: number,
+  ): Observable<Card> {
+    const board = this.selectedBoardSubject.value;
+    if (!board) {
+      throw new Error('Nenhum board selecionado');
+    }
+
+    return this.apiService.updateCard(toColumnId, cardId, {
+      columnId: toColumnId,
+      order: newOrder,
+    } as any).pipe(
+      tap((updatedCard) => {
+        // Remove da coluna anterior
+        const fromColumn = board.columns.find((c) => c.id === fromColumnId);
+        if (fromColumn) {
+          fromColumn.cards = fromColumn.cards.filter((c) => c.id !== cardId);
+        }
+
+        // Adiciona na nova coluna (se não estiver já lá)
+        const toColumn = board.columns.find((c) => c.id === toColumnId);
+        if (toColumn) {
+          const cardAlreadyExists = toColumn.cards.find((c) => c.id === cardId);
+          if (!cardAlreadyExists) {
+            toColumn.cards.push(updatedCard);
+          }
+          this.selectedBoardSubject.next({ ...board });
+        }
+
+        this.errorSubject.next(null);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao mover card');
         throw error;
       }),
     );
