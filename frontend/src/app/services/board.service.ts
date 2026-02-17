@@ -1,0 +1,319 @@
+import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
+import { Board, Column, Card } from '../models/kanban.model';
+import { ApiService } from './api.service';
+
+/**
+ * Serviço de Negócio para Boards
+ * Gerencia estado e lógica de negócio para Kanban
+ * Utiliza BehaviorSubject para reatividade
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class BoardService {
+  private readonly apiService = inject(ApiService);
+
+  // Estado local dos boards
+  private boardsSubject = new BehaviorSubject<Board[]>([]);
+  public boards$ = this.boardsSubject.asObservable();
+
+  // Estado do board selecionado
+  private selectedBoardSubject = new BehaviorSubject<Board | null>(null);
+  public selectedBoard$ = this.selectedBoardSubject.asObservable();
+
+  // Estado de carregamento
+  private loadingSubject = new BehaviorSubject<boolean>(false);
+  public loading$ = this.loadingSubject.asObservable();
+
+  // Estado de erro
+  private errorSubject = new BehaviorSubject<string | null>(null);
+  public error$ = this.errorSubject.asObservable();
+
+  // ===== BOARDS =====
+
+  /**
+   * Carrega todos os boards
+   */
+  loadBoards(): void {
+    this.loadingSubject.next(true);
+    this.apiService
+      .getBoards()
+      .pipe(
+        tap((boards) => {
+          this.boardsSubject.next(boards);
+          this.errorSubject.next(null);
+          this.loadingSubject.next(false);
+        }),
+        catchError((error) => {
+          this.errorSubject.next('Erro ao carregar boards');
+          this.loadingSubject.next(false);
+          throw error;
+        }),
+      )
+      .subscribe();
+  }
+
+  /**
+   * Seleciona um board por ID e carrega dados completos
+   */
+  selectBoard(boardId: string): void {
+    this.loadingSubject.next(true);
+    this.apiService
+      .getBoard(boardId)
+      .pipe(
+        tap((board) => {
+          this.selectedBoardSubject.next(board);
+          this.errorSubject.next(null);
+          this.loadingSubject.next(false);
+        }),
+        catchError((error) => {
+          this.errorSubject.next('Erro ao carregar board');
+          this.loadingSubject.next(false);
+          throw error;
+        }),
+      )
+      .subscribe();
+  }
+
+  /**
+   * Cria um novo board
+   */
+  createBoard(title: string, description?: string): Observable<Board> {
+    this.loadingSubject.next(true);
+    return this.apiService.createBoard(title, description).pipe(
+      tap((board) => {
+        const boards = this.boardsSubject.value;
+        this.boardsSubject.next([...boards, board]);
+        this.errorSubject.next(null);
+        this.loadingSubject.next(false);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao criar board');
+        this.loadingSubject.next(false);
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Atualiza um board
+   */
+  updateBoard(
+    boardId: string,
+    title?: string,
+    description?: string,
+  ): Observable<Board> {
+    this.loadingSubject.next(true);
+    return this.apiService.updateBoard(boardId, title, description).pipe(
+      tap((updatedBoard) => {
+        const boards = this.boardsSubject.value;
+        const index = boards.findIndex((b) => b.id === boardId);
+        if (index !== -1) {
+          boards[index] = updatedBoard;
+          this.boardsSubject.next([...boards]);
+        }
+        if (this.selectedBoardSubject.value?.id === boardId) {
+          this.selectedBoardSubject.next(updatedBoard);
+        }
+        this.errorSubject.next(null);
+        this.loadingSubject.next(false);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao atualizar board');
+        this.loadingSubject.next(false);
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Deleta um board
+   */
+  deleteBoard(boardId: string): Observable<{ message: string }> {
+    this.loadingSubject.next(true);
+    return this.apiService.deleteBoard(boardId).pipe(
+      tap(() => {
+        const boards = this.boardsSubject.value.filter((b) => b.id !== boardId);
+        this.boardsSubject.next(boards);
+        if (this.selectedBoardSubject.value?.id === boardId) {
+          this.selectedBoardSubject.next(null);
+        }
+        this.errorSubject.next(null);
+        this.loadingSubject.next(false);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao deletar board');
+        this.loadingSubject.next(false);
+        throw error;
+      }),
+    );
+  }
+
+  // ===== COLUMNS =====
+
+  /**
+   * Cria uma coluna no board selecionado
+   */
+  createColumn(title: string, order?: number): Observable<Column> {
+    const board = this.selectedBoardSubject.value;
+    if (!board) {
+      throw new Error('Nenhum board selecionado');
+    }
+
+    return this.apiService.createColumn(board.id, title, order).pipe(
+      tap((column) => {
+        board.columns.push(column);
+        this.selectedBoardSubject.next({ ...board });
+        this.errorSubject.next(null);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao criar coluna');
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Atualiza uma coluna
+   */
+  updateColumn(
+    columnId: string,
+    title?: string,
+    order?: number,
+  ): Observable<Column> {
+    const board = this.selectedBoardSubject.value;
+    if (!board) {
+      throw new Error('Nenhum board selecionado');
+    }
+
+    return this.apiService
+      .updateColumn(board.id, columnId, title, order)
+      .pipe(
+        tap((updatedColumn) => {
+          const columnIndex = board.columns.findIndex((c) => c.id === columnId);
+          if (columnIndex !== -1) {
+            board.columns[columnIndex] = updatedColumn;
+            this.selectedBoardSubject.next({ ...board });
+          }
+          this.errorSubject.next(null);
+        }),
+        catchError((error) => {
+          this.errorSubject.next('Erro ao atualizar coluna');
+          throw error;
+        }),
+      );
+  }
+
+  /**
+   * Deleta uma coluna
+   */
+  deleteColumn(columnId: string): Observable<{ message: string }> {
+    const board = this.selectedBoardSubject.value;
+    if (!board) {
+      throw new Error('Nenhum board selecionado');
+    }
+
+    return this.apiService.deleteColumn(board.id, columnId).pipe(
+      tap(() => {
+        board.columns = board.columns.filter((c) => c.id !== columnId);
+        this.selectedBoardSubject.next({ ...board });
+        this.errorSubject.next(null);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao deletar coluna');
+        throw error;
+      }),
+    );
+  }
+
+  // ===== CARDS =====
+
+  /**
+   * Cria um card em uma coluna
+   */
+  createCard(
+    columnId: string,
+    title: string,
+    description?: string,
+  ): Observable<Card> {
+    return this.apiService.createCard(columnId, title, description).pipe(
+      tap((card) => {
+        const board = this.selectedBoardSubject.value;
+        if (board) {
+          const column = board.columns.find((c) => c.id === columnId);
+          if (column) {
+            column.cards.push(card);
+            this.selectedBoardSubject.next({ ...board });
+          }
+        }
+        this.errorSubject.next(null);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao criar card');
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Atualiza um card
+   */
+  updateCard(
+    columnId: string,
+    cardId: string,
+    updates: Partial<Card>,
+  ): Observable<Card> {
+    return this.apiService.updateCard(columnId, cardId, updates).pipe(
+      tap((updatedCard) => {
+        const board = this.selectedBoardSubject.value;
+        if (board) {
+          const column = board.columns.find((c) => c.id === columnId);
+          if (column) {
+            const cardIndex = column.cards.findIndex((ca) => ca.id === cardId);
+            if (cardIndex !== -1) {
+              column.cards[cardIndex] = updatedCard;
+              this.selectedBoardSubject.next({ ...board });
+            }
+          }
+        }
+        this.errorSubject.next(null);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao atualizar card');
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Deleta um card
+   */
+  deleteCard(columnId: string, cardId: string): Observable<{ message: string }> {
+    return this.apiService.deleteCard(columnId, cardId).pipe(
+      tap(() => {
+        const board = this.selectedBoardSubject.value;
+        if (board) {
+          const column = board.columns.find((c) => c.id === columnId);
+          if (column) {
+            column.cards = column.cards.filter((c) => c.id !== cardId);
+            this.selectedBoardSubject.next({ ...board });
+          }
+        }
+        this.errorSubject.next(null);
+      }),
+      catchError((error) => {
+        this.errorSubject.next('Erro ao deletar card');
+        throw error;
+      }),
+    );
+  }
+
+  /**
+   * Limpa o estado de erro
+   */
+  clearError(): void {
+    this.errorSubject.next(null);
+  }
+}
