@@ -1,20 +1,19 @@
 # Stage 1: Build
 FROM node:18-alpine AS builder
 
-WORKDIR /app
+# Definir diretório de trabalho
+WORKDIR /app/backend
 
 # Copiar arquivos de dependência
-COPY package*.json ./
-COPY backend/package*.json ./backend/
+COPY backend/package*.json ./
 
 # Instalar dependências
-RUN npm ci
+RUN npm install
 
 # Copiar código fonte
-COPY backend ./backend
+COPY backend ./
 
 # Build do NestJS
-WORKDIR /app/backend
 RUN npm run build
 
 # Stage 2: Runtime
@@ -25,10 +24,14 @@ WORKDIR /app
 # Instalar dumb-init para melhor gerenciamento de processos
 RUN apk add --no-cache dumb-init
 
-# Copiar do builder
-COPY --from=builder /app/backend/dist ./dist
-COPY --from=builder /app/backend/node_modules ./node_modules
-COPY --from=builder /app/backend/package*.json ./
+# Copiar dependências do builder
+COPY --from=builder /app/backend/node_modules /app/node_modules
+
+# Copiar código compilado do builder
+COPY --from=builder /app/backend/dist /app/dist
+
+# Copiar package.json
+COPY backend/package*.json ./
 
 # Criar usuário não-root
 RUN addgroup -g 1001 -S nodejs && adduser -S nestjs -u 1001

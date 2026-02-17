@@ -1,20 +1,19 @@
 # Stage 1: Build
 FROM node:18-alpine AS builder
 
-WORKDIR /app
+# Definir diretório de trabalho
+WORKDIR /app/frontend
 
 # Copiar arquivos de dependência
-COPY package*.json ./
-COPY frontend/package*.json ./frontend/
+COPY frontend/package*.json ./
 
 # Instalar dependências
-RUN npm ci
+RUN npm install
 
 # Copiar código fonte
-COPY frontend ./frontend
+COPY frontend ./
 
 # Build da aplicação Angular
-WORKDIR /app/frontend
 RUN npm run build
 
 # Stage 2: Nginx (Servir aplicação estática)
