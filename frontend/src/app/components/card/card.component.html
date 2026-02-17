@@ -1,4 +1,4 @@
-<div class="card" cdkDrag>
+<div class="card" cdkDrag [cdkDragData]="card">
   <!-- View Mode -->
   <div *ngIf="!isEditing" class="card__view">
     <div class="card__header">

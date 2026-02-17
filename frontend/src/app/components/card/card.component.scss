@@ -57,7 +57,7 @@
     transition: all 0.2s ease;
 
     &--edit {
-      color: #3498db;
+      color: #4169E1;
 
       &:hover {
         background: #ebf5fb;
@@ -134,8 +134,8 @@
 
     &:focus {
       outline: none;
-      border-color: #3498db;
-      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      border-color: #4169E1;
+      box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
     }
   }
 
