@@ -1,19 +1,18 @@
 import {
   Component,
   Input,
+  Output,
+  EventEmitter,
   OnInit,
   OnDestroy,
-  ChangeDetectionStrategy,
   inject,
-  ChangeDetectorRef,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
-import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
+import { Subject, Observable } from "rxjs";
+import { takeUntil, map } from "rxjs/operators";
 import { Board } from "../../models/kanban.model";
 import { BoardService } from "../../services/board.service";
-import { CdkDropList } from "@angular/cdk/drag-drop";
 import { ColumnComponent } from "../column/column.component";
 
 /**
@@ -23,25 +22,40 @@ import { ColumnComponent } from "../column/column.component";
  */
 @Component({
   selector: "app-board",
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, ColumnComponent],
   templateUrl: "./board.component.html",
   styleUrls: ["./board.component.scss"],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CdkDropList, ColumnComponent],
 })
 export class BoardComponent implements OnInit, OnDestroy {
-  @Input() board!: Board;
+  @Input() set board(value: Board | null) {
+    if (value) {
+      this.currentBoard = value;
+    }
+  }
+  @Output() back = new EventEmitter<void>();
 
   private readonly boardService = inject(BoardService);
   private readonly fb = inject(FormBuilder);
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
+
+  currentBoard: Board | null = null;
+  board$ = this.boardService.selectedBoard$;
+
+  /**
+   * Observable que emite os IDs das colunas
+   * Derivado de board$
+   */
+  columnIds$ = this.board$.pipe(
+    map((board) => board?.columns.map((col) => col.id) || []),
+  );
 
   columnForm!: FormGroup;
   showCreateColumn = false;
 
   ngOnInit(): void {
     this.initForm();
+    console.log('BoardComponent inicializado');
   }
 
   ngOnDestroy(): void {
@@ -63,20 +77,32 @@ export class BoardComponent implements OnInit, OnDestroy {
   }
 
   createColumn(): void {
-    if (this.columnForm.invalid) return;
+    console.log('[BoardComponent] createColumn chamado');
+    console.log('[BoardComponent] Form válido?', this.columnForm.valid);
+    if (this.columnForm.invalid) {
+      console.warn('[BoardComponent] Form inválido, abortando');
+      return;
+    }
 
     const { title } = this.columnForm.value;
+    console.log('[BoardComponent] Criando coluna com título:', title);
     this.boardService
-      .createColumn(title, this.board.columns?.length || 0)
+      .createColumn(title)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          console.log('[BoardComponent] Coluna criada com sucesso');
           this.columnForm.reset();
           this.showCreateColumn = false;
-          this.cdr.markForCheck();
         },
-        error: (err) => console.error("Erro ao criar coluna:", err),
+        error: (err) => {
+          console.error("[BoardComponent] Erro ao criar coluna:", err);
+        },
       });
+  }
+
+  onBack(): void {
+    this.back.emit();
   }
 
   trackByColumnId(_index: number, column: any): string {
