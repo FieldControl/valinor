@@ -52,7 +52,9 @@ export class BoardService {
           throw error;
         }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => {} // Erro já foi tratado pelo catchError
+      });
   }
 
   /**
@@ -77,7 +79,9 @@ export class BoardService {
           throw error;
         }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => {} // Erro já foi tratado pelo catchError
+      });
   }
 
   /**
@@ -254,8 +258,9 @@ export class BoardService {
     columnId: string,
     title: string,
     description?: string,
+    order?: number
   ): Observable<Card> {
-    return this.apiService.createCard(columnId, title, description).pipe(
+    return this.apiService.createCard(columnId, title, description, order).pipe(
       tap((card) => {
         const board = this.selectedBoardSubject.value;
         if (board) {
