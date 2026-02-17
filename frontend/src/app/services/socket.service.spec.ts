@@ -1,101 +1,111 @@
 import { TestBed } from '@angular/core/testing';
 import { SocketService } from './socket.service';
 
+declare const jasmine: any;
+
 describe('SocketService', () => {
   let service: SocketService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [SocketService],
+    });
     service = TestBed.inject(SocketService);
   });
 
   it('deve ser criado', () => {
-    expect(service).toBeTruthy();
+    (expect as any)(service).toBeTruthy();
   });
 
-  it('deve ter observables de status de conexão', (done) => {
-    service.getConnectionStatus().subscribe((status) => {
-      expect(typeof status).toBe('boolean');
+  describe('Connection Status', () => {
+    it('deve ter método getConnectionStatus', (done) => {
+      const status$ = service.getConnectionStatus();
+      (expect as any)(status$).toBeDefined();
+      
+      status$.subscribe((status) => {
+        (expect as any)(typeof status).toBe('boolean');
+        done();
+      });
+    });
+  });
+
+  describe('Board Events', () => {
+    it('deve estar pronto para escutar board:created', (done) => {
+      const observable$ = service.onBoardCreated();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
+
+    it('deve estar pronto para escutar board:updated', (done) => {
+      const observable$ = service.onBoardUpdated();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
+
+    it('deve estar pronto para escutar board:deleted', (done) => {
+      const observable$ = service.onBoardDeleted();
+      (expect as any)(observable$).toBeDefined();
       done();
     });
   });
 
-  it('deve ter observables para eventos de board', (done) => {
-    let boardCreatedEmitted = false;
-    let boardUpdatedEmitted = false;
-    let boardDeletedEmitted = false;
-
-    service.onBoardCreated().subscribe(() => {
-      boardCreatedEmitted = true;
-    });
-
-    service.onBoardUpdated().subscribe(() => {
-      boardUpdatedEmitted = true;
-    });
-
-    service.onBoardDeleted().subscribe(() => {
-      boardDeletedEmitted = true;
-    });
-
-    setTimeout(() => {
-      expect(true).toBe(true);
+  describe('Column Events', () => {
+    it('deve estar pronto para escutar column:created', (done) => {
+      const observable$ = service.onColumnCreated();
+      (expect as any)(observable$).toBeDefined();
       done();
-    }, 100);
+    });
+
+    it('deve estar pronto para escutar column:updated', (done) => {
+      const observable$ = service.onColumnUpdated();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
+
+    it('deve estar pronto para escutar column:deleted', (done) => {
+      const observable$ = service.onColumnDeleted();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
   });
 
-  it('deve ter observables para eventos de column', (done) => {
-    let columnCreatedEmitted = false;
-    let columnUpdatedEmitted = false;
-    let columnDeletedEmitted = false;
-
-    service.onColumnCreated().subscribe(() => {
-      columnCreatedEmitted = true;
-    });
-
-    service.onColumnUpdated().subscribe(() => {
-      columnUpdatedEmitted = true;
-    });
-
-    service.onColumnDeleted().subscribe(() => {
-      columnDeletedEmitted = true;
-    });
-
-    setTimeout(() => {
-      expect(true).toBe(true);
+  describe('Card Events', () => {
+    it('deve estar pronto para escutar card:created', (done) => {
+      const observable$ = service.onCardCreated();
+      (expect as any)(observable$).toBeDefined();
       done();
-    }, 100);
+    });
+
+    it('deve estar pronto para escutar card:updated', (done) => {
+      const observable$ = service.onCardUpdated();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
+
+    it('deve estar pronto para escutar card:moved', (done) => {
+      const observable$ = service.onCardMoved();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
+
+    it('deve estar prosto para escutar card:deleted', (done) => {
+      const observable$ = service.onCardDeleted();
+      (expect as any)(observable$).toBeDefined();
+      done();
+    });
   });
 
-  it('deve ter observables para eventos de card', (done) => {
-    let cardCreatedEmitted = false;
-    let cardUpdatedEmitted = false;
-    let cardMovedEmitted = false;
-    let cardDeletedEmitted = false;
-
-    service.onCardCreated().subscribe(() => {
-      cardCreatedEmitted = true;
+  describe('Connection Management', () => {
+    it('deve ter método disconnect', () => {
+      (expect as any)(service.disconnect).toBeDefined();
+      (expect as any)(typeof service.disconnect).toBe('function');
     });
 
-    service.onCardUpdated().subscribe(() => {
-      cardUpdatedEmitted = true;
+    it('deve ter método reconnect', () => {
+      (expect as any)(service.reconnect).toBeDefined();
+      (expect as any)(typeof service.reconnect).toBe('function');
     });
-
-    service.onCardMoved().subscribe(() => {
-      cardMovedEmitted = true;
-    });
-
-    service.onCardDeleted().subscribe(() => {
-      cardDeletedEmitted = true;
-    });
-
-    setTimeout(() => {
-      expect(true).toBe(true);
-      done();
-    }, 100);
-  });
-
-  it('deve ter métodos disconnect e reconnect', () => {
-    expect(service.disconnect).toBeDefined();
-    expect(service.reconnect).toBeDefined();
   });
 });
+
+
