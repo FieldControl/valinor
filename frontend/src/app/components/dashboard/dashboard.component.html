@@ -5,7 +5,7 @@
     <button
       class="btn btn--primary"
       (click)="toggleCreateForm()"
-      [disabled]="(loading$ | async)"
+      [disabled]="(loading$ | async) ?? false"
     >
       {{ showCreateForm ? 'Cancelar' : '+ Novo Board' }}
     </button>
@@ -21,7 +21,7 @@
           formControlName="title"
           type="text"
           placeholder="Ex: Projeto A"
-          [disabled]="(loading$ | async)"
+          [disabled]="(loading$ | async) ?? false"
         />
         <span class="error" *ngIf="boardForm.get('title')?.invalid && boardForm.get('title')?.touched">
           Título obrigatório (mínimo 3 caracteres)
@@ -34,7 +34,7 @@
           id="description"
           formControlName="description"
           placeholder="Descrição do board"
-          [disabled]="(loading$ | async)"
+          [disabled]="(loading$ | async) ?? false"
         ></textarea>
       </div>
 
@@ -69,7 +69,7 @@
       </div>
 
       <div
-        *ngFor="let board of boards"
+        *ngFor="let board of boards; trackBy: trackByBoardId"
         class="board-card"
         (click)="selectBoard(board)"
         [class.board-card--selected]="(selectedBoard$ | async)?.id === board.id"
@@ -87,12 +87,7 @@
         <p class="board-card__description">{{ board.description || 'Sem descrição' }}</p>
         <div class="board-card__meta">
           <span>{{ board.columns.length }} coluna(s)</span>
-          <span>
-            {{
-              (board.columns | slice : 0 : 1)[0]?.cards?.length || 0 || 0
-            }}
-            card(s)
-          </span>
+          <span>{{ getTotalCards(board) }} card(s)</span>
         </div>
       </div>
     </div>
@@ -100,6 +95,6 @@
 
   <!-- Board Details -->
   <div *ngIf="(selectedBoard$ | async) as board" class="dashboard__board-detail">
-    <app-board [board]="board"></app-board>
+    <app-board [board]="board" (back)="deselectBoard()"></app-board>
   </div>
 </div>

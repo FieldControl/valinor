@@ -2,6 +2,9 @@
   padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
 
   &__header {
     display: flex;
@@ -23,7 +26,7 @@
     padding: 1.5rem;
     border-radius: 8px;
     margin-bottom: 2rem;
-    border-left: 4px solid #3498db;
+    border-left: 4px solid #4169E1;
 
     form {
       display: flex;
@@ -58,8 +61,8 @@
   transition: all 0.3s ease;
 
   &:hover {
-    border-color: #3498db;
-    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+    border-color: #4169E1;
+    box-shadow: 0 4px 12px rgba(65, 105, 225, 0.15);
     transform: translateY(-2px);
   }
 
@@ -148,8 +151,8 @@
 
     &:focus {
       outline: none;
-      border-color: #3498db;
-      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      border-color: #4169E1;
+      box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
     }
 
     &:disabled {
@@ -208,11 +211,11 @@
   font-weight: 600;
 
   &--primary {
-    background: #3498db;
+    background: #4169E1;
     color: white;
 
     &:hover:not(:disabled) {
-      background: #2980b9;
+      background: #2E5090;
       transform: translateY(-2px);
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     }
