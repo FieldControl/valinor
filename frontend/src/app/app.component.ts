@@ -1,6 +1,8 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from "@angular/core";
+import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { DashboardComponent } from "./components/dashboard/dashboard.component";
+import { ConfirmDialogComponent } from "./components/confirm-dialog/confirm-dialog.component";
+import { ConfirmDialogService } from "./services/confirm-dialog.service";
 
 /**
  * Componente raiz da aplicação
@@ -8,184 +10,43 @@ import { DashboardComponent } from "./components/dashboard/dashboard.component";
  */
 @Component({
   selector: "app-root",
-  templateUrl: "./app.component.html",
-  styleUrls: ["./app.component.scss"],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, DashboardComponent],
+  imports: [CommonModule, DashboardComponent, ConfirmDialogComponent],
+  template: `
+    <app-dashboard></app-dashboard>
+    <app-confirm-dialog
+      [isOpen]="isOpen$ | async"
+      [title]="title$ | async"
+      [message]="message$ | async"
+      [confirmText]="confirmText$ | async"
+      [cancelText]="cancelText$ | async"
+      (confirm)="confirmDialogService.confirm()"
+      (cancel)="confirmDialogService.cancel()"
+    ></app-confirm-dialog>
+  `,
+  styleUrls: ["./app.component.scss"],
+  providers: [ConfirmDialogService],
 })
-export class AppComponent implements OnInit {
-  ngOnInit(): void {
-    // Inicialização da aplicação
-  }
-}
+export class AppComponent {
+  constructor(public confirmDialogService: ConfirmDialogService) {}
 
-  ) {
-    // Inicializar formulário
-    this.boardForm = this.fb.group({
-      title: ["", [Validators.required, Validators.minLength(3)]],
-      description: [""],
-    });
+  get isOpen$() {
+    return this.confirmDialogService.isOpen$;
   }
 
-  /**
-   * Hook de inicialização
-   * Carrega todos os boards ao iniciar a aplicação
-   */
-  ngOnInit(): void {
-    this.loadBoards();
+  get title$() {
+    return this.confirmDialogService.title$;
   }
 
-  /**
-   * Carrega todos os boards da API
-   */
-  loadBoards(): void {
-    this.isLoading = true;
-    this.errorMessage = "";
-
-    this.apiService.getBoards().subscribe({
-      next: (boards) => {
-        this.boards = boards;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        this.errorMessage = "Erro ao carregar boards: " + error.message;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-    });
+  get message$() {
+    return this.confirmDialogService.message$;
   }
 
-  /**
-   * Seleciona um board para exibir
-   * Carrega o board completo com suas colunas e cartões
-   * @param boardId - ID do board a selecionar
-   */
-  selectBoard(boardId: string): void {
-    this.isLoading = true;
-    this.errorMessage = "";
-
-    this.apiService.getBoard(boardId).subscribe({
-      next: (board) => {
-        this.selectedBoard = board;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        this.errorMessage = "Erro ao carregar board: " + error.message;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-    });
+  get confirmText$() {
+    return this.confirmDialogService.confirmText$;
   }
 
-  /**
-   * Cria um novo board
-   */
-  createBoard(): void {
-    if (this.boardForm.invalid) {
-      return;
-    }
-
-    const { title, description } = this.boardForm.value;
-    this.isLoading = true;
-    this.errorMessage = "";
-
-    this.apiService.createBoard(title, description).subscribe({
-      next: (newBoard) => {
-        this.boards.push(newBoard);
-        this.boardForm.reset();
-        this.showBoardForm = false;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        this.errorMessage = "Erro ao criar board: " + error.message;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      },
-    });
-  }
-
-  /**
-   * Deleta um board
-   * @param boardId - ID do board a deletar
-   */
-  deleteBoard(boardId: string): void {
-    this.openConfirmDialog(
-      "Deletar Board",
-      "Você tem certeza que deseja deletar este board? Todos os cartões e colunas também serão deletados. Esta ação não pode ser desfeita.",
-      () => {
-        this.isLoading = true;
-        this.errorMessage = "";
-
-        this.apiService.deleteBoard(boardId).subscribe({
-          next: () => {
-            this.boards = this.boards.filter((b) => b.id !== boardId);
-            if (this.selectedBoard?.id === boardId) {
-              this.selectedBoard = null;
-            }
-            this.isLoading = false;
-            this.cdr.markForCheck();
-          },
-          error: (error) => {
-            this.errorMessage = "Erro ao deletar board: " + error.message;
-            this.isLoading = false;
-            this.cdr.markForCheck();
-          },
-        });
-      }
-    );
-  }
-
-  /**
-   * Abre o dialogo de confirmação
-   * @param title - Título do dialogo
-   * @param message - Mensagem de confirmação
-   * @param action - Ação a ser executada se confirmado
-   */
-  openConfirmDialog(title: string, message: string, action: () => void): void {
-    this.confirmTitle = title;
-    this.confirmMessage = message;
-    this.confirmAction = action;
-    this.showConfirmDialog = true;
-    this.cdr.markForCheck();
-  }
-
-  /**
-   * Fecha o dialogo de confirmação
-   */
-  closeConfirmDialog(): void {
-    this.showConfirmDialog = false;
-    this.confirmAction = null;
-    this.cdr.markForCheck();
-  }
-
-  /**
-   * Confirma a ação do dialogo
-   */
-  onConfirmAction(): void {
-    if (this.confirmAction) {
-      this.confirmAction();
-    }
-    this.closeConfirmDialog();
-  }
-
-  /**
-   * Alterna a visibilidade do formulário de novo board
-   */
-  toggleBoardForm(): void {
-    this.showBoardForm = !this.showBoardForm;
-    if (!this.showBoardForm) {
-      this.boardForm.reset();
-    }
-  }
-
-  /**
-   * Fecha o board selecionado
-   */
-  closeBoard(): void {
-    this.selectedBoard = null;
+  get cancelText$() {
+    return this.confirmDialogService.cancelText$;
   }
 }

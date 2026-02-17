@@ -1,5 +1,5 @@
 /* Cores e variáveis */
-$primary-color: #3498db;
+$primary-color: #4169E1;
 $secondary-color: #2ecc71;
 $danger-color: #e74c3c;
 $warning-color: #f39c12;
@@ -27,7 +27,7 @@ body {
 
 /* Cabeçalho */
 .app-header {
-  background: linear-gradient(135deg, $primary-color, #2980b9);
+  background: linear-gradient(135deg, $primary-color, #2E5090);
   color: white;
   padding: 2rem;
   text-align: center;
@@ -213,7 +213,7 @@ body {
       &:focus {
         outline: none;
         border-color: $primary-color;
-        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
       }
     }
 
@@ -259,7 +259,7 @@ body {
     color: white;
 
     &:hover:not(:disabled) {
-      background-color: #2980b9;
+      background-color: #2E5090;
     }
   }
 
@@ -308,7 +308,9 @@ body {
 
 /* Visão do Board */
 .board-view-container {
-  // Será estilizado quando criado o componente Board
+  min-height: 100vh;
+  width: 100%;
+  background-color: $bg-color;
 }
 
 .board-header {
