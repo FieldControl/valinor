@@ -1,15 +1,10 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
-import { Board, Column, Card } from "./models/kanban.model";
-import { ApiService } from "./services/api.service";
-import { BoardComponent } from "./components/board/board.component";
-import { ConfirmDialogComponent } from "./components/confirm-dialog/confirm-dialog.component";
+import { DashboardComponent } from "./components/dashboard/dashboard.component";
 
 /**
  * Componente raiz da aplicação
- * Gerencia o estado global do Kanban
- * Utiliza ChangeDetectionStrategy.OnPush para melhor performance
+ * Renderiza o Dashboard que gerencia toda a aplicação Kanban
  */
 @Component({
   selector: "app-root",
@@ -17,37 +12,14 @@ import { ConfirmDialogComponent } from "./components/confirm-dialog/confirm-dial
   styleUrls: ["./app.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, BoardComponent, ConfirmDialogComponent],
+  imports: [CommonModule, DashboardComponent],
 })
 export class AppComponent implements OnInit {
-  // Lista de boards
-  boards: Board[] = [];
+  ngOnInit(): void {
+    // Inicialização da aplicação
+  }
+}
 
-  // Board selecionado para exibir
-  selectedBoard: Board | null = null;
-
-  // Formulário para criar novo board
-  boardForm!: FormGroup;
-
-  // Flag para mostrar/ocultar formulário
-  showBoardForm = false;
-
-  // Flag de carregamento
-  isLoading = false;
-
-  // Mensagem de erro
-  errorMessage = "";
-
-  // Controle do dialog de confirmação
-  showConfirmDialog = false;
-  confirmMessage = "";
-  confirmTitle = "";
-  confirmAction: (() => void) | null = null;
-
-  constructor(
-    private apiService: ApiService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
   ) {
     // Inicializar formulário
     this.boardForm = this.fb.group({
