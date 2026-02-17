@@ -1,7 +1,7 @@
-<dialog *ngIf="isOpen" class="modal-overlay" [open]="isOpen" (click)="onCancel()">
+<dialog *ngIf="isOpen" class="modal-overlay" [open]="isOpen || false" (click)="onCancel()">
   <div class="modal-content" role="alertdialog" aria-label="Confirmação de deleção" aria-modal="true" (click)="$event.stopPropagation()">
-    <h2>{{ title }}</h2>
-    <p class="modal-message" id="modal-description">{{ message }}</p>
+    <h2>{{ title || 'Confirmar ação' }}</h2>
+    <p class="modal-message" id="modal-description">{{ message || 'Tem certeza que deseja continuar?' }}</p>
     <div class="modal-actions">
       <button
         data-testid="btn-confirm-delete"
@@ -9,7 +9,7 @@
         class="btn btn-danger"
         aria-label="Confirmar e deletar"
       >
-        {{ confirmText }}
+        {{ confirmText || 'Confirmar' }}
       </button>
       <button
         data-testid="btn-cancel-delete"
@@ -17,7 +17,7 @@
         class="btn btn-secondary"
         aria-label="Cancelar operação"
       >
-        {{ cancelText }}
+        {{ cancelText || 'Cancelar' }}
       </button>
     </div>
   </div>

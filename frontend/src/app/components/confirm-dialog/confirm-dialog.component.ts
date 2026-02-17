@@ -13,11 +13,11 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
 })
 export class ConfirmDialogComponent {
-  @Input() isOpen = false;
-  @Input() message = 'Tem certeza que deseja continuar?';
-  @Input() title = 'Confirmar ação';
-  @Input() cancelText = 'Cancelar';
-  @Input() confirmText = 'Confirmar';
+  @Input() isOpen: boolean | null = false;
+  @Input() message: string | null = 'Tem certeza que deseja continuar?';
+  @Input() title: string | null = 'Confirmar ação';
+  @Input() cancelText: string | null = 'Cancelar';
+  @Input() confirmText: string | null = 'Confirmar';
   @Output() confirm = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
 
