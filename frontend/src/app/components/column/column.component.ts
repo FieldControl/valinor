@@ -1,10 +1,12 @@
 import { Component, Input, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Column } from '../../models/kanban.model';
 import { BoardService } from '../../services/board.service';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { CardComponent } from '../card/card.component';
 
 /**
@@ -14,14 +16,16 @@ import { CardComponent } from '../card/card.component';
 @Component({
   selector: 'app-column',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CardComponent],
+  imports: [CommonModule, ReactiveFormsModule, DragDropModule, CardComponent],
   templateUrl: './column.component.html',
   styleUrls: ['./column.component.scss'],
 })
 export class ColumnComponent implements OnDestroy {
   @Input() column!: Column;
+  @Input() columnIds: string[] = [];
 
   private readonly boardService = inject(BoardService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
   private readonly fb = inject(FormBuilder);
   private readonly destroy$ = new Subject<void>();
 
@@ -96,13 +100,64 @@ export class ColumnComponent implements OnDestroy {
   }
 
   deleteColumn(): void {
-    if (confirm('Tem certeza que deseja deletar esta coluna? Todos os cards serão deletados.')) {
-      this.boardService
-        .deleteColumn(this.column.id)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          error: (err) => console.error('Erro ao deletar coluna:', err),
-        });
+    this.confirmDialogService.open(
+      {
+        title: 'Deletar Coluna',
+        message: `Tem certeza que deseja deletar a coluna "${this.column.title}"? Todos os cartões desta coluna serão deletados. Esta ação não pode ser desfeita.`,
+        confirmText: 'Deletar',
+        cancelText: 'Cancelar',
+      },
+      () => {
+        this.boardService
+          .deleteColumn(this.column.id)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+            error: (err) => console.error('Erro ao deletar coluna:', err),
+          });
+      },
+    );
+  }
+
+  onDrop(event: CdkDragDrop<any[]>): void {
+    console.log('[ColumnComponent] onDrop chamado', {
+      previousContainer: event.previousContainer.id,
+      container: event.container.id,
+      previousIndex: event.previousIndex,
+      currentIndex: event.currentIndex,
+    });
+
+    if (event.previousContainer === event.container) {
+      // Reordenação dentro da mesma coluna
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+      console.log('[ColumnComponent] Card reordenado dentro da mesma coluna');
+    } else {
+      // Transferência entre colunas
+      const card = event.previousContainer.data[event.previousIndex];
+      const fromColumnId = event.previousContainer.id || '';
+      const toColumnId = event.container.id || '';
+
+      console.log('[ColumnComponent] Movendo card', {
+        cardId: card?.id,
+        fromColumnId,
+        toColumnId,
+        toIndex: event.currentIndex,
+      });
+
+      // NÃO fazer transferArrayItem aqui, deixar o BoardService fazer tudo
+      // para evitar duplicação
+      if (card?.id && fromColumnId && toColumnId) {
+        this.boardService
+          .moveCard(card.id, fromColumnId, toColumnId, event.currentIndex)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+            next: () => {
+              console.log('[ColumnComponent] Card movido com sucesso');
+            },
+            error: (err) => {
+              console.error('[ColumnComponent] Erro ao mover card:', err);
+            },
+          });
+      }
     }
   }
 }

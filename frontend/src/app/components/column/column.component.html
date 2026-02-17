@@ -41,7 +41,14 @@
   </div>
 
   <!-- Cards Container -->
-  <div class="column__cards" cdkDropList [cdkDropListData]="column.cards">
+  <div 
+    class="column__cards" 
+    cdkDropList 
+    [id]="column.id" 
+    [cdkDropListData]="column.cards"
+    [cdkDropListConnectedTo]="columnIds"
+    (cdkDropListDropped)="onDrop($event)"
+  >
     <div *ngIf="!column.cards.length && !showCreateCard" class="column__empty">
       Nenhum card nesta coluna
     </div>
