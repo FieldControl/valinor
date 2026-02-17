@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BoardEntity } from '../entities/board.entity';
 import { CreateBoardDto, UpdateBoardDto } from '../dto/board.dto';
+import { KanbanGateway } from '../kanban.gateway';
 
 /**
  * Serviço de Boards
@@ -18,6 +19,7 @@ export class BoardsService {
   constructor(
     @InjectRepository(BoardEntity)
     private boardRepository: Repository<BoardEntity>,
+    private kanbanGateway: KanbanGateway,
   ) {}
 
   /**
@@ -38,10 +40,17 @@ export class BoardsService {
     const savedBoard = await this.boardRepository.save(board);
 
     // Retorna o board com suas relações carregadas
-    return this.boardRepository.findOne({
+    const result = await this.boardRepository.findOne({
       where: { id: savedBoard.id },
       relations: ['columns', 'columns.cards'],
-    }) as Promise<BoardEntity>;
+    });
+
+    // Emite evento de board criado em tempo real
+    if (result) {
+      this.kanbanGateway.emitBoardCreated(result);
+    }
+
+    return result as BoardEntity;
   }
 
   /**
@@ -106,10 +115,17 @@ export class BoardsService {
     await this.boardRepository.save(board);
 
     // Retorna o board com suas relações carregadas
-    return this.boardRepository.findOne({
+    const result = await this.boardRepository.findOne({
       where: { id },
       relations: ['columns', 'columns.cards'],
-    }) as Promise<BoardEntity>;
+    });
+
+    // Emite evento de board atualizado em tempo real
+    if (result) {
+      this.kanbanGateway.emitBoardUpdated(result);
+    }
+
+    return result as BoardEntity;
   }
 
   /**
@@ -124,6 +140,10 @@ export class BoardsService {
     // Deleta o board (as colunas e cartões serão deletados em cascata)
     await this.boardRepository.remove(board);
 
+    // Emite evento de board deletado em tempo real
+    this.kanbanGateway.emitBoardDeleted(id);
+
     return { message: `Board ${id} foi deletado com sucesso` };
   }
 }
+

@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { Board, Column, Card } from '../models/kanban.model';
 import { ApiService } from './api.service';
+import { SocketService } from './socket.service';
 
 /**
  * Serviço de Negócio para Boards
@@ -14,6 +15,7 @@ import { ApiService } from './api.service';
 })
 export class BoardService {
   private readonly apiService = inject(ApiService);
+  private readonly socketService = inject(SocketService);
 
   // Estado local dos boards
   private boardsSubject = new BehaviorSubject<Board[]>([]);
@@ -30,6 +32,132 @@ export class BoardService {
   // Estado de erro
   private errorSubject = new BehaviorSubject<string | null>(null);
   public error$ = this.errorSubject.asObservable();
+
+  constructor() {
+    this.initializeSocketListeners();
+  }
+
+  /**
+   * Inicializa listeners para eventos do Socket.io
+   */
+  private initializeSocketListeners(): void {
+    // Listeners para Board
+    this.socketService.onBoardCreated().subscribe((board) => {
+      if (board) {
+        const currentBoards = this.boardsSubject.value;
+        this.boardsSubject.next([...currentBoards, board]);
+      }
+    });
+
+    this.socketService.onBoardUpdated().subscribe((board) => {
+      if (board) {
+        const currentBoards = this.boardsSubject.value;
+        const index = currentBoards.findIndex((b) => b.id === board.id);
+        if (index !== -1) {
+          currentBoards[index] = board;
+          this.boardsSubject.next([...currentBoards]);
+        }
+        if (this.selectedBoardSubject.value?.id === board.id) {
+          this.selectedBoardSubject.next(board);
+        }
+      }
+    });
+
+    this.socketService.onBoardDeleted().subscribe((data) => {
+      if (data) {
+        const currentBoards = this.boardsSubject.value.filter(
+          (b) => b.id !== data.id
+        );
+        this.boardsSubject.next(currentBoards);
+        if (this.selectedBoardSubject.value?.id === data.id) {
+          this.selectedBoardSubject.next(null);
+        }
+      }
+    });
+
+    // Listeners para Column
+    this.socketService.onColumnCreated().subscribe((column) => {
+      if (column && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        if (!board.columns) board.columns = [];
+        board.columns.push(column);
+        this.selectedBoardSubject.next({ ...board });
+      }
+    });
+
+    this.socketService.onColumnUpdated().subscribe((column) => {
+      if (column && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        const index = board.columns?.findIndex((c) => c.id === column.id) ?? -1;
+        if (index !== -1 && board.columns) {
+          board.columns[index] = column;
+          this.selectedBoardSubject.next({ ...board });
+        }
+      }
+    });
+
+    this.socketService.onColumnDeleted().subscribe((data) => {
+      if (data && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        board.columns = board.columns?.filter((c) => c.id !== data.id) ?? [];
+        this.selectedBoardSubject.next({ ...board });
+      }
+    });
+
+    // Listeners para Card
+    this.socketService.onCardCreated().subscribe((card) => {
+      if (card && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        const column = board.columns?.find((c) => c.id === card.columnId);
+        if (column) {
+          if (!column.cards) column.cards = [];
+          column.cards.push(card);
+          this.selectedBoardSubject.next({ ...board });
+        }
+      }
+    });
+
+    this.socketService.onCardUpdated().subscribe((card) => {
+      if (card && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        const column = board.columns?.find((c) => c.id === card.columnId);
+        if (column) {
+          const index = column.cards?.findIndex((c) => c.id === card.id) ?? -1;
+          if (index !== -1 && column.cards) {
+            column.cards[index] = card;
+            this.selectedBoardSubject.next({ ...board });
+          }
+        }
+      }
+    });
+
+    this.socketService.onCardMoved().subscribe((card) => {
+      if (card && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        // Remove card from old column
+        board.columns?.forEach((col) => {
+          col.cards = col.cards?.filter((c) => c.id !== card.id) ?? [];
+        });
+        // Add card to new column
+        const newColumn = board.columns?.find((c) => c.id === card.columnId);
+        if (newColumn) {
+          if (!newColumn.cards) newColumn.cards = [];
+          newColumn.cards.push(card);
+        }
+        this.selectedBoardSubject.next({ ...board });
+      }
+    });
+
+    this.socketService.onCardDeleted().subscribe((data) => {
+      if (data && this.selectedBoardSubject.value) {
+        const board = this.selectedBoardSubject.value;
+        board.columns?.forEach((col) => {
+          col.cards = col.cards?.filter((c) => c.id !== data.id) ?? [];
+        });
+        this.selectedBoardSubject.next({ ...board });
+      }
+    });
+  }
 
   // ===== BOARDS =====
 

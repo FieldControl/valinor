@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { CardEntity } from '../entities/card.entity';
 import { ColumnEntity } from '../entities/column.entity';
 import { CreateCardDto, UpdateCardDto } from '../dto/card.dto';
+import { KanbanGateway } from '../kanban.gateway';
 
 /**
  * Serviço de Cartões (Cards)
@@ -20,6 +21,7 @@ export class CardsService {
     private cardRepository: Repository<CardEntity>,
     @InjectRepository(ColumnEntity)
     private columnRepository: Repository<ColumnEntity>,
+    private kanbanGateway: KanbanGateway,
   ) {}
 
   /**
@@ -57,7 +59,12 @@ export class CardsService {
       order,
     });
 
-    return this.cardRepository.save(card);
+    const result = await this.cardRepository.save(card);
+
+    // Emite evento de card criado em tempo real
+    this.kanbanGateway.emitCardCreated(result);
+
+    return result;
   }
 
   /**
@@ -106,6 +113,7 @@ export class CardsService {
    */
   async update(id: string, updateCardDto: UpdateCardDto): Promise<CardEntity> {
     const card = await this.findOne(id);
+    const wasMoved = updateCardDto.columnId !== undefined && updateCardDto.columnId !== card.columnId;
 
     // Atualizar validação do título
     if (updateCardDto.title !== undefined) {
@@ -144,7 +152,16 @@ export class CardsService {
       }
     }
 
-    return this.cardRepository.save(card);
+    const result = await this.cardRepository.save(card);
+
+    // Emite o evento apropriado: card:moved se foi movido ou card:updated caso contrário
+    if (wasMoved) {
+      this.kanbanGateway.emitCardMoved(result);
+    } else {
+      this.kanbanGateway.emitCardUpdated(result);
+    }
+
+    return result;
   }
 
   /**
@@ -156,6 +173,9 @@ export class CardsService {
     const card = await this.findOne(id);
 
     await this.cardRepository.remove(card);
+
+    // Emite evento de card deletado em tempo real
+    this.kanbanGateway.emitCardDeleted(id);
 
     return { message: `Cartão ${id} foi deletado com sucesso` };
   }
@@ -175,3 +195,4 @@ export class CardsService {
     return (lastCard?.order ?? -1) + 1;
   }
 }
+

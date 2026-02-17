@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { ColumnEntity } from '../entities/column.entity';
 import { BoardEntity } from '../entities/board.entity';
 import { CreateColumnDto, UpdateColumnDto } from '../dto/column.dto';
+import { KanbanGateway } from '../kanban.gateway';
 
 /**
  * Serviço de Colunas (Columns)
@@ -20,6 +21,7 @@ export class ColumnsService {
     private columnRepository: Repository<ColumnEntity>,
     @InjectRepository(BoardEntity)
     private boardRepository: Repository<BoardEntity>,
+    private kanbanGateway: KanbanGateway,
   ) {}
 
   /**
@@ -58,10 +60,17 @@ export class ColumnsService {
     const savedColumn = await this.columnRepository.save(column);
 
     // Retorna a coluna com suas relações carregadas
-    return this.columnRepository.findOne({
+    const result = await this.columnRepository.findOne({
       where: { id: savedColumn.id },
       relations: ['cards'],
-    }) as Promise<ColumnEntity>;
+    });
+
+    // Emite evento de coluna criada em tempo real
+    if (result) {
+      this.kanbanGateway.emitColumnCreated(result);
+    }
+
+    return result as ColumnEntity;
   }
 
   /**
@@ -129,10 +138,17 @@ export class ColumnsService {
     await this.columnRepository.save(column);
 
     // Retorna a coluna com suas relações carregadas
-    return this.columnRepository.findOne({
+    const result = await this.columnRepository.findOne({
       where: { id },
       relations: ['cards'],
-    }) as Promise<ColumnEntity>;
+    });
+
+    // Emite evento de coluna atualizada em tempo real
+    if (result) {
+      this.kanbanGateway.emitColumnUpdated(result);
+    }
+
+    return result as ColumnEntity;
   }
 
   /**
@@ -144,6 +160,9 @@ export class ColumnsService {
     const column = await this.findOne(id);
 
     await this.columnRepository.remove(column);
+
+    // Emite evento de coluna deletada em tempo real
+    this.kanbanGateway.emitColumnDeleted(id);
 
     return { message: `Coluna ${id} foi deletada com sucesso` };
   }
@@ -163,3 +182,4 @@ export class ColumnsService {
     return (lastColumn?.order ?? -1) + 1;
   }
 }
+

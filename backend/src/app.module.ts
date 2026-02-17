@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module';
 import { BoardsModule } from './boards/boards.module';
 import { ColumnsModule } from './columns/columns.module';
 import { CardsModule } from './cards/cards.module';
+import { KanbanGateway } from './kanban.gateway';
 
 /**
  * Módulo principal da aplicação
@@ -23,6 +24,7 @@ import { CardsModule } from './cards/cards.module';
   controllers: [AppController],
   providers: [
     AppService,
+    KanbanGateway,
     // Pipe global para validação automática de DTOs
     // Valida todos os dados de entrada contra os decorators dos DTOs
     {
