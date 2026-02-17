@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BoardEntity } from '../entities/board.entity';
 import { BoardsService } from './boards.service';
 import { BoardsController } from './boards.controller';
+import { KanbanGatewayModule } from '../kanban-gateway.module';
 
 /**
  * Módulo de Boards
@@ -11,7 +12,7 @@ import { BoardsController } from './boards.controller';
  */
 @Module({
   // Importa o repositório de BoardEntity para injeção de dependência
-  imports: [TypeOrmModule.forFeature([BoardEntity])],
+  imports: [TypeOrmModule.forFeature([BoardEntity]), KanbanGatewayModule],
   // Controllers que lidam com as requisições HTTP
   controllers: [BoardsController],
   // Provedores (serviços) do módulo

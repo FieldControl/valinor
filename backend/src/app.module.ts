@@ -6,7 +6,7 @@ import { DatabaseModule } from './database/database.module';
 import { BoardsModule } from './boards/boards.module';
 import { ColumnsModule } from './columns/columns.module';
 import { CardsModule } from './cards/cards.module';
-import { KanbanGateway } from './kanban.gateway';
+import { KanbanGatewayModule } from './kanban-gateway.module';
 
 /**
  * Módulo principal da aplicação
@@ -16,6 +16,8 @@ import { KanbanGateway } from './kanban.gateway';
   imports: [
     // Módulo de configuração do banco de dados
     DatabaseModule,
+    // Módulo do Gateway WebSocket
+    KanbanGatewayModule,
     // Módulos de funcionalidades do Kanban
     BoardsModule,
     ColumnsModule,
@@ -24,7 +26,6 @@ import { KanbanGateway } from './kanban.gateway';
   controllers: [AppController],
   providers: [
     AppService,
-    KanbanGateway,
     // Pipe global para validação automática de DTOs
     // Valida todos os dados de entrada contra os decorators dos DTOs
     {
