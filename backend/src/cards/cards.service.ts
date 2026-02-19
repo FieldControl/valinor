@@ -8,10 +8,10 @@ import { ColumnEntity } from '../columns/entities/column.entity';
 export class CardsService {
   constructor(
     @InjectRepository(Card)
-    private readonly cardRepository: Repository<Card>,
+    private cardRepository: Repository<Card>,
 
     @InjectRepository(ColumnEntity)
-    private readonly columnRepository: Repository<ColumnEntity>,
+    private columnRepository: Repository<ColumnEntity>,
   ) {}
 
   async create(title: string, description: string, columnId: number) {
@@ -28,6 +28,29 @@ export class CardsService {
       description,
       column,
     });
+
+    return await this.cardRepository.save(card);
+  }
+
+  async move(cardId: number, columnId: number) {
+    const card = await this.cardRepository.findOne({
+      where: { id: cardId },
+      relations: ['column'],
+    });
+
+    if (!card) {
+      throw new NotFoundException('Card not found');
+    }
+
+    const newColumn = await this.columnRepository.findOne({
+      where: { id: columnId },
+    });
+
+    if (!newColumn) {
+      throw new NotFoundException('Column not found');
+    }
+
+    card.column = newColumn;
 
     return await this.cardRepository.save(card);
   }

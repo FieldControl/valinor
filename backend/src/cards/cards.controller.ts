@@ -1,5 +1,6 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { CardsService } from './cards.service';
+import { Patch, Param } from '@nestjs/common';
 
 @Controller('cards')
 export class CardsController {
@@ -12,5 +13,10 @@ export class CardsController {
     @Body('columnId') columnId: number,
   ) {
     return this.cardsService.create(title, description, columnId);
+  }
+
+  @Patch(':id/move')
+  move(@Param('id') id: string, @Body('columnId') columnId: number) {
+    return this.cardsService.move(Number(id), columnId);
   }
 }
