@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ColumnEntity } from './entities/column.entity';
@@ -19,5 +19,33 @@ export class ColumnsService {
     return await this.columnRepository.find({
       relations: ['cards'],
     });
+  }
+
+  async update(id: number, title: string) {
+    const column = await this.columnRepository.findOne({
+      where: { id },
+    });
+
+    if (!column) {
+      throw new NotFoundException('Column not found');
+    }
+
+    column.title = title;
+
+    return this.columnRepository.save(column);
+  }
+
+  async remove(id: number) {
+    const column = await this.columnRepository.findOne({
+      where: { id },
+    });
+
+    if (!column) {
+      throw new NotFoundException('Column not found');
+    }
+
+    await this.columnRepository.remove(column);
+
+    return { message: 'Column deleted successfully' };
   }
 }

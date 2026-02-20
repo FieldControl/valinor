@@ -54,4 +54,33 @@ export class CardsService {
 
     return await this.cardRepository.save(card);
   }
+
+  async remove(id: number) {
+    const card = await this.cardRepository.findOne({
+      where: { id },
+    });
+
+    if (!card) {
+      throw new NotFoundException('Card not found');
+    }
+
+    await this.cardRepository.remove(card);
+
+    return { message: 'Card deleted successfully' };
+  }
+
+  async update(id: number, title: string, description: string) {
+    const card = await this.cardRepository.findOne({
+      where: { id },
+    });
+
+    if (!card) {
+      throw new NotFoundException('Card not found');
+    }
+
+    card.title = title ?? card.title;
+    card.description = description ?? card.description;
+
+    return this.cardRepository.save(card);
+  }
 }
