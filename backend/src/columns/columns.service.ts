@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ColumnEntity } from './entities/column.entity';
+import { UpdateColumnDto } from './dto/update-column.dto';
 
 @Injectable()
 export class ColumnsService {
@@ -21,7 +22,7 @@ export class ColumnsService {
     });
   }
 
-  async update(id: number, title: string) {
+  async update(id: number, updateColumnDto: UpdateColumnDto) {
     const column = await this.columnRepository.findOne({
       where: { id },
     });
@@ -30,7 +31,7 @@ export class ColumnsService {
       throw new NotFoundException('Column not found');
     }
 
-    column.title = title;
+    Object.assign(column, updateColumnDto);
 
     return this.columnRepository.save(column);
   }

@@ -1,14 +1,16 @@
 import { Controller, Get, Post, Body, Patch, Param } from '@nestjs/common';
 import { ColumnsService } from './columns.service';
 import { Delete } from '@nestjs/common';
+import { CreateColumnDto } from './dto/create-column.dto';
+import { UpdateColumnDto } from './dto/update-column.dto';
 
 @Controller('columns')
 export class ColumnsController {
   constructor(private readonly columnsService: ColumnsService) {}
 
   @Post()
-  create(@Body('title') title: string) {
-    return this.columnsService.create(title);
+  create(@Body() createColumnDto: CreateColumnDto) {
+    return this.columnsService.create(createColumnDto.title);
   }
 
   @Get()
@@ -17,8 +19,8 @@ export class ColumnsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body('title') title: string) {
-    return this.columnsService.update(Number(id), title);
+  update(@Param('id') id: string, @Body() updateColumnDto: UpdateColumnDto) {
+    return this.columnsService.update(Number(id), updateColumnDto);
   }
 
   @Delete(':id')

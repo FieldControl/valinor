@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Card } from './entities/card.entity';
 import { ColumnEntity } from '../columns/entities/column.entity';
+import { CreateCardDto } from './dto/create-card.dto';
+import { UpdateCardDto } from './dto/update-card.dto';
 
 @Injectable()
 export class CardsService {
@@ -14,7 +16,9 @@ export class CardsService {
     private columnRepository: Repository<ColumnEntity>,
   ) {}
 
-  async create(title: string, description: string, columnId: number) {
+  async create(createCardDto: CreateCardDto) {
+    const { title, description, columnId } = createCardDto;
+
     const column = await this.columnRepository.findOne({
       where: { id: columnId },
     });
@@ -29,7 +33,7 @@ export class CardsService {
       column,
     });
 
-    return await this.cardRepository.save(card);
+    return this.cardRepository.save(card);
   }
 
   async move(cardId: number, columnId: number) {
@@ -69,7 +73,7 @@ export class CardsService {
     return { message: 'Card deleted successfully' };
   }
 
-  async update(id: number, title: string, description: string) {
+  async update(id: number, updateCardDto: UpdateCardDto) {
     const card = await this.cardRepository.findOne({
       where: { id },
     });
@@ -78,8 +82,7 @@ export class CardsService {
       throw new NotFoundException('Card not found');
     }
 
-    card.title = title ?? card.title;
-    card.description = description ?? card.description;
+    Object.assign(card, updateCardDto);
 
     return this.cardRepository.save(card);
   }
