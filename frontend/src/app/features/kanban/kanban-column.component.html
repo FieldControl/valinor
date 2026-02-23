@@ -1,0 +1,39 @@
+<div class="kanban-column" [attr.data-id]="column.id">
+
+  <div class="kanban-title">
+    <h2>{{ column.title }}</h2>
+  </div>
+
+  <div
+  class="kanban-cards"
+  cdkDropList
+  [id]="column.id.toString()"
+  [cdkDropListData]="column.cards"
+  [cdkDropListConnectedTo]="connectedDropLists"
+  (cdkDropListDropped)="cardDropped.emit($event)"
+>
+
+  <div
+    *ngFor="let card of column.cards"
+    class="kanban-card"
+    cdkDrag
+  >
+    <div class="card-title">{{ card.title }}</div>
+    <p>{{ card.description }}</p>
+  </div>
+
+</div>
+
+  <button class="add-card" *ngIf="!showForm" (click)="showForm = true">
+    + Adicionar Card
+  </button>
+
+  <div *ngIf="showForm">
+    <input type="text" [(ngModel)]="newCardTitle" placeholder="Título" />
+    <textarea [(ngModel)]="newCardDescription" placeholder="Descrição"></textarea>
+
+    <button type="button" (click)="addCard()">Salvar</button>
+    <button type="button" (click)="showForm = false">Cancelar</button>
+  </div>
+
+</div>

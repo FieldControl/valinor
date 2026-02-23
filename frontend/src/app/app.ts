@@ -1,5 +1,4 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 import { KanbanBoardComponent } from "./features/kanban/kanban-board.component";
 
 @Component({

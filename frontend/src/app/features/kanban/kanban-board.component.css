@@ -1,0 +1,138 @@
+.kanban {
+  display: flex;
+  gap: 20px;
+  padding: 40px;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  border: 5px solid;
+}
+
+.kanban-column {
+    border: 5px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background-color: #f6f8fc;
+  border-radius: 12px;
+  box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  min-width: 260px;
+  height: 85vh;
+}
+
+.kanban-column::after {
+  position: absolute;
+  content: "";
+  height: 5px;
+  width: 100%;
+  top: 0;
+  left: 0;
+}
+
+.kanban-column[data-id="1"]::after {
+  background-color: #d573b6;
+}
+
+.kanban-column[data-id="2"]::after {
+  background-color: #fea065;
+}
+
+.kanban-column[data-id="3"]::after {
+  background-color: #fed565;
+}
+
+.kanban-column[data-id="4"]::after {
+  background-color: #92a5fb;
+}
+
+.kanban-column[data-id="5"]::after {
+  background-color: #6ed0bc;
+}
+
+.kanban-title {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+.kanban-title h2 {
+  font-size: 18px;
+  color: #4b5563;
+  font-weight: 600;
+}
+
+.add-card, .create-column-btn {
+  color: #4b5563;
+  font-size: 20px;
+  background-color: transparent;
+  cursor: pointer;
+  border: none;
+}
+.kanban-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.kanban-card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+}
+
+.badge {
+  color: #ffffff;
+  background-color: #93c5fd;
+  width: fit-content;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+.badge.hight {
+  background-color: #d573b6;
+}
+.badge.medium {
+  background-color: #fea065;
+}
+.badge.low {
+  background-color: #92a5fb;
+}
+
+.card-title {
+  font-weight: 500;
+  font-size: 15px;
+  color: #374151;
+}
+.card-infos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-icons {
+  display: flex;
+  gap: 18px;
+}
+.card-icons i {
+  color: #a8a8aa;
+}
+
+.user img {
+  width: 42px;
+  height: 42px;
+  border-radius: 100%;
+  object-fit: cover;
+}
+
+.dragging {
+  opacity: 0.5;
+}
+.cards-hover {
+  background-color: #eaeffa;
+  border-radius: 8px;
+}

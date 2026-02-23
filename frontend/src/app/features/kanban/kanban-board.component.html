@@ -1,10 +1,13 @@
-<div *ngFor="let column of columns">
-  <h2>{{ column.title }}</h2>
+<button class="create-column-btn" (click)="createColumn()">
+  + Nova Coluna
+</button>
 
-  <div *ngFor="let card of column.cards">
-    <p><strong>{{ card.title }}</strong></p>
-    <p>{{ card.description }}</p>
-  </div>
-
-  <hr />
-</div>
+<main class="kanban">
+    <app-kanban-column
+    *ngFor="let column of columns"
+    [column]="column"
+    [connectedDropLists]="getColumnIds()"
+    (cardDropped)="handleDrop($event)"
+    ></app-kanban-column>
+  
+</main>
