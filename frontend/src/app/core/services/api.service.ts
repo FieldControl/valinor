@@ -30,4 +30,12 @@ export class ApiService {
     { columnId }
   );
 }
+
+    deleteCard(id: number) {
+        return this.http.delete(`${this.baseUrl}/cards/${id}`);
+}
+
+    deleteColumn(id: number) {
+        return this.http.delete(`${this.baseUrl}/columns/${id}`);
+}
 }

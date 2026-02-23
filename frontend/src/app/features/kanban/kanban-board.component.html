@@ -3,7 +3,7 @@
 </button>
 
 <main class="kanban">
-    <app-kanban-column
+    <app-kanban-column 
     *ngFor="let column of columns"
     [column]="column"
     [connectedDropLists]="getColumnIds()"

@@ -31,23 +31,23 @@
   left: 0;
 }
 
-.kanban-column[data-id="1"]::after {
+.kanban-column[data-id="24"]::after {
   background-color: #d573b6;
 }
 
-.kanban-column[data-id="2"]::after {
+.kanban-column[data-id="25"]::after {
   background-color: #fea065;
 }
 
-.kanban-column[data-id="3"]::after {
+.kanban-column[data-id="46"]::after {
   background-color: #fed565;
 }
 
-.kanban-column[data-id="4"]::after {
+.kanban-column[data-id="47"]::after {
   background-color: #92a5fb;
 }
 
-.kanban-column[data-id="5"]::after {
+.kanban-column[data-id="48"]::after {
   background-color: #6ed0bc;
 }
 
@@ -82,6 +82,16 @@
   border-radius: 14px;
   padding: 14px;
   box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+}
+
+.delete-card {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
 }
 
 .badge {

@@ -13,14 +13,14 @@ import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from 
   styleUrls: ['./kanban-board.component.css']
 })
  export class KanbanColumnComponent {
-
+  
   @Input() column!: Column;
   @Output() cardCreated = new EventEmitter<void>();
   @Input() connectedDropLists: string[] = [];
 
   newCardTitle = '';
   newCardDescription = '';
-  showForm = false; // 👈 adicionar isso
+  showForm = false; 
 
   constructor(private apiService: ApiService) {}
 testClick() {
@@ -46,6 +46,12 @@ testClick() {
 
     drop(event: CdkDragDrop<any[]>) {
      this.cardDropped.emit(event);
+}
+
+    deleteCard(cardId: number) {
+        this.apiService.deleteCard(cardId).subscribe(() => {
+            this.cardCreated.emit(); 
+  });
 }
   
 }
