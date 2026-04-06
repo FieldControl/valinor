@@ -1,0 +1,91 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;
+  background: #0844d1;
+  color: #fff;
+}
+
+/* HEADER */
+h1 {
+  text-align: center;
+  padding: 20px;
+  margin: 0;
+  background: #0e58cf;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* INPUTS */
+.add-column,
+.add-card {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 15px;
+}
+
+input, select {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+}
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #2563eb;
+}
+
+/* BOARD */
+.board {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  overflow-x: auto;
+}
+.column {
+  background: #969ca5;
+  padding: 12px;
+  border-radius: 10px;
+  min-width: 260px;
+  max-width: 260px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.column h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.card {
+  background: #eff0f1;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: #124a99;
+  transform: scale(1.02);
+}
+
+.card button {
+  margin-top: 5px;
+  background: #ef4444;
+}
+
+.card button:hover {
+  background: #dc2626;
+}

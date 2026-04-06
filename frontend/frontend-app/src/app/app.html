@@ -1,0 +1,52 @@
+<h1>Kanban Board</h1>
+
+<div class="add-column">
+  <input [(ngModel)]="newColumnTitle" placeholder="Digite o nome da coluna" />
+  <button (click)="addColumn()">Adicionar Coluna</button>
+</div>
+
+<div class="add-card">
+  <input [(ngModel)]="newCardTitle" placeholder="Digite o nome da tarefa" />
+
+  <select [(ngModel)]="selectedColumnId">
+    <option *ngFor="let column of columns" [value]="column.id">
+      {{ column.title }}
+    </option>
+  </select>
+
+  <button (click)="addCard()">Adicionar</button>
+</div>
+
+<div class="board">
+  <div class="column" *ngFor="let column of columns">
+    <h2>
+      <span *ngIf="editingColumnId !== column.id" (click)="startEditColumn(column)">
+        {{ column.title }}
+      </span>
+
+      <input
+        *ngIf="editingColumnId === column.id"
+        [(ngModel)]="editingColumnTitle"
+        (blur)="saveEditColumn(column.id)"
+        (keyup.enter)="saveEditColumn(column.id)"
+      />
+
+      <button (click)="deleteColumn(column.id)">❌</button>
+    </h2>
+
+    <div class="card" *ngFor="let card of column.cards">
+      <div *ngIf="editingCardId !== card.id" (click)="startEdit(card)">
+        {{ card.title }}
+      </div>
+
+      <input
+        *ngIf="editingCardId === card.id"
+        [(ngModel)]="editingTitle"
+        (blur)="saveEdit(card.id)"
+        (keyup.enter)="saveEdit(card.id)"
+      />
+
+      <button (click)="deleteCard(card.id)">❌</button>
+    </div>
+  </div>
+</div>

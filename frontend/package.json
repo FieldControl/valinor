@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@angular/cdk": "^21.2.5",
+    "@apollo/client": "^4.1.6",
+    "graphql": "^16.13.2"
+  }
+}

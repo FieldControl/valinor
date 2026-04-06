@@ -1,0 +1,32 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Card {
+  id: ID!
+  title: String!
+  description: String!
+  columnId: String!
+}
+
+type Column {
+  id: ID!
+  title: String!
+  cards: [Card!]
+}
+
+type Query {
+  hello: String!
+  getColumns: [Column!]!
+  getCards: [Card!]!
+}
+
+type Mutation {
+  createColumn(title: String!): Column!
+  deleteColumn(id: String!): Boolean!
+  updateColumn(id: String!, title: String!): Column
+  createCard(title: String!, description: String!, columnId: String!): Card!
+  deleteCard(id: String!): Boolean!
+  updateCard(id: String!, title: String!): Card
+  moveCard(cardId: String!, columnId: String!): Card
+}
